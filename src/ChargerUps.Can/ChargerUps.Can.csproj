@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Transport: CAN frames through a bridge on a serial port (for now MEAN WELL's SBP-001) or a simulated one. Knows no devices. -->
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Shared\ChargerUps.Shared.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ChargerUps.Can.Tests" />
+  </ItemGroup>
+</Project>

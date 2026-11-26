@@ -1,0 +1,16 @@
+{
+  "name": "LTO 20S, LG Chem 10 Ah pouch",
+  "description": "2.65 V/cell charge, 2.55 V/cell float (below the cells' 2.70 V maximum by more than the DRS tolerance), 2.10 V/cell cut-off, 7.7 A charge (the DRS maximum; the cells take 1C), end of charge at 1.0 A (0.1C), no lead-acid temperature compensation, lithium wake-up on",
+  "target": "DRS-480-48",
+  "set": {
+    "CURVE_CONFIG.CUVS": "custom",
+    "CURVE_CONFIG.TCS": "off",
+    "CURVE_CV": 53.0,
+    "CURVE_FV": 51.0,
+    "CURVE_CC": 7.7,
+    "CURVE_TC": 1.0,
+    "BAT_UVP_SET": 42.0,
+    "Force_BAT_UVP_SET": 42.0,
+    "UPS_CONFIG.Wake_Up_EN": "on"
+  }
+}

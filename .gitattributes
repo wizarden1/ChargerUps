@@ -1,0 +1,7 @@
+# Everything is LF, as .editorconfig says: a Windows checkout must not turn it into CRLF
+* text=auto eol=lf
+# cmd.exe misreads labels in batch files with bare LF
+*.cmd text eol=crlf
+*.png binary
+*.zip binary
+*.exe binary

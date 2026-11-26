@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- xUnit v3 test projects are executables; dotnet test runs them on Microsoft.Testing.Platform (global.json) -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ChargerUps.ModbusRtu\ChargerUps.ModbusRtu.csproj" />
+    <ProjectReference Include="..\..\src\ChargerUps.Shared\ChargerUps.Shared.csproj" />
+  </ItemGroup>
+</Project>

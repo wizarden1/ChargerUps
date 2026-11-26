@@ -1,0 +1,41 @@
+# Exceptions to the analyzer rules for the whole solution; the rule set is AnalysisLevel in Directory.Build.props
+root = true
+
+[*.cs]
+# Layout belongs to CSharpier (dotnet tool csharpier; the build checks it): these are the lines it reads
+indent_style = space
+indent_size = 4
+end_of_line = lf
+max_line_length = 120
+insert_final_newline = true
+
+# Every if, else, for, foreach and while has braces: a line added to a branch cannot end up outside it
+csharp_prefer_braces = true:warning
+dotnet_diagnostic.IDE0011.severity = warning
+# A using that nothing needs is noise at the top of the file
+dotnet_diagnostic.IDE0005.severity = warning
+# A namespace follows its folder, so the folder tree is the namespace tree. Silent under a path with '#'
+# (H:\c#\...): Roslyn cuts ProjectDir at it as at a comment; CodeLayoutTests checks the same rule
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = warning
+
+# A method with more paths than .config/CodeMetricsConfig.txt allows fails the build. The rule counts every && and ??,
+# so a flat list of checks scores like nested code: the limit is 15, not the textbook 10
+dotnet_diagnostic.CA1502.severity = warning
+
+# Nothing here is consumed from Visual Basic, where Shared is a keyword: ChargerUps.Shared keeps its name
+dotnet_diagnostic.CA1716.severity = none
+
+[src/ChargerUps.{Shared,ModbusRtu,Can,ModbusMap,Core,Battery,PowerShell}/**.cs]
+# A library layer never needs the caller's thread back; the window's own awaits return to the UI thread
+dotnet_diagnostic.CA2007.severity = error
+
+[src/ChargerUps.Gui.ViewModels/**.cs]
+# A command method returns Task for the command generator; the rule would have it return the Task<bool> it happens to wrap
+dotnet_diagnostic.CA1859.severity = none
+
+[test/**.cs]
+# Test names are sentences with underscores
+dotnet_diagnostic.CA1707.severity = none
+# An array written where it is used reads better in a test than a field elsewhere
+dotnet_diagnostic.CA1861.severity = none

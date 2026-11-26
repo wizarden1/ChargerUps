@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="ChargerUps.Shared/ChargerUps.Shared.csproj" />
+    <Project Path="ChargerUps.ModbusRtu/ChargerUps.ModbusRtu.csproj" />
+    <Project Path="ChargerUps.Can/ChargerUps.Can.csproj" />
+    <Project Path="ChargerUps.ModbusMap/ChargerUps.ModbusMap.csproj" />
+    <Project Path="ChargerUps.Core/ChargerUps.Core.csproj" />
+    <Project Path="ChargerUps.Battery/ChargerUps.Battery.csproj" />
+    <Project Path="ChargerUps.Gui.ViewModels/ChargerUps.Gui.ViewModels.csproj" />
+    <Project Path="ChargerUps.Gui/ChargerUps.Gui.csproj" />
+    <Project Path="ChargerUps.PowerShell/ChargerUps.PowerShell.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="../test/ChargerUps.Shared.Tests/ChargerUps.Shared.Tests.csproj" />
+    <Project Path="../test/ChargerUps.ModbusRtu.Tests/ChargerUps.ModbusRtu.Tests.csproj" />
+    <Project Path="../test/ChargerUps.Can.Tests/ChargerUps.Can.Tests.csproj" />
+    <Project Path="../test/ChargerUps.ModbusMap.Tests/ChargerUps.ModbusMap.Tests.csproj" />
+    <Project Path="../test/ChargerUps.Core.Tests/ChargerUps.Core.Tests.csproj" />
+    <Project Path="../test/ChargerUps.Battery.Tests/ChargerUps.Battery.Tests.csproj" />
+    <Project Path="../test/ChargerUps.Gui.Tests/ChargerUps.Gui.Tests.csproj" />
+    <Project Path="../test/ChargerUps.PowerShell.Tests/ChargerUps.PowerShell.Tests.csproj" />
+  </Folder>
+</Solution>

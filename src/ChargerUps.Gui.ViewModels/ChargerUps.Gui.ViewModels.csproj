@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Everything the window does, without the window: no WPF here, so tests drive it like a user would -->
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Core\ChargerUps.Core.csproj" />
+    <ProjectReference Include="..\ChargerUps.Battery\ChargerUps.Battery.csproj" />
+    <ProjectReference Include="..\ChargerUps.ModbusMap\ChargerUps.ModbusMap.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ChargerUps.Gui.Tests" />
+  </ItemGroup>
+</Project>

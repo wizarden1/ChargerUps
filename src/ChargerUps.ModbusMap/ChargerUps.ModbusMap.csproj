@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Driver for any device described by a JSON map (data\maps), over Modbus or CAN, plus an emulator of the same map -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Shared\ChargerUps.Shared.csproj" />
+    <ProjectReference Include="..\ChargerUps.ModbusRtu\ChargerUps.ModbusRtu.csproj" />
+    <ProjectReference Include="..\ChargerUps.Can\ChargerUps.Can.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ChargerUps.ModbusMap.Tests" />
+  </ItemGroup>
+</Project>

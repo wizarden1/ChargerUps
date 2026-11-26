@@ -1,0 +1,64 @@
+<UserControl x:Class="ChargerUps.Gui.Views.MonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ChargerUps.Gui"
+             xmlns:l="clr-namespace:ChargerUps.Gui"
+             xmlns:monitor="clr-namespace:ChargerUps.Gui.ViewModels.Monitor;assembly=ChargerUps.Gui.ViewModels">
+    <!-- «Monitoring»: pick values in the tree, sample them on a timer into a chart and a table, optionally into CSV -->
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Style="{StaticResource Bar}">
+            <!-- Stopping is always allowed, even while another action runs -->
+            <Button Content="{Binding Monitor.WatchText}" Command="{Binding Monitor.ToggleWatchCommand}" IsEnabled="{Binding IsConnected}" MinWidth="60" />
+            <TextBlock Text="{l:T monitor.interval}" />
+            <TextBox Text="{Binding Monitor.Interval, UpdateSourceTrigger=PropertyChanged}" Width="40" />
+            <CheckBox Content="{l:T monitor.csv}" IsChecked="{Binding Monitor.WriteCsv}" />
+            <CheckBox Content="{l:T monitor.wait-link}" IsChecked="{Binding Monitor.WaitForLink}" ToolTip="{l:T monitor.wait-link-tip}" />
+            <StackPanel ToolTip="{l:T monitor.chart-tip}">
+                <TextBlock Text="{l:T monitor.chart}" />
+                <ComboBox ItemsSource="{Binding Monitor.ChartWindows}" SelectedItem="{Binding Monitor.ChartWindow}" Width="80">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{l:Word chart.window}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <CheckBox Content="{l:T monitor.follow}" IsChecked="{Binding Monitor.FollowChart}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Monitor.CsvPath}" Foreground="DimGray" />
+        </WrapPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" MinWidth="150" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TreeView ItemsSource="{Binding Monitor.Sections}" BorderThickness="0,1,0,0">
+                <TreeView.ItemContainerStyle>
+                    <Style TargetType="TreeViewItem">
+                        <Setter Property="IsExpanded" Value="True" />
+                    </Style>
+                </TreeView.ItemContainerStyle>
+                <TreeView.Resources>
+                    <HierarchicalDataTemplate DataType="{x:Type monitor:MonitorSection}" ItemsSource="{Binding Items}">
+                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" FontWeight="SemiBold" />
+                    </HierarchicalDataTemplate>
+                    <DataTemplate DataType="{x:Type monitor:MonitorNode}">
+                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Name}" />
+                    </DataTemplate>
+                </TreeView.Resources>
+            </TreeView>
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent" />
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="150" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="200" MinHeight="60" />
+                </Grid.RowDefinitions>
+                <local:MonitorChartView x:Name="Chart" />
+                <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="Transparent" />
+                <!-- Columns follow the ticked values; they are built in code since their number changes -->
+                <DataGrid x:Name="SampleGrid" Grid.Row="2" ItemsSource="{Binding Monitor.Rows}" />
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

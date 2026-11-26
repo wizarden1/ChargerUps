@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The window's behaviour without the window: view models against the simulator, dialogs answered by a fake -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ChargerUps.Gui.ViewModels\ChargerUps.Gui.ViewModels.csproj" />
+  </ItemGroup>
+</Project>

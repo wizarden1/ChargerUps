@@ -1,0 +1,197 @@
+<Window x:Class="ChargerUps.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:ChargerUps.Gui.Views"
+        xmlns:l="clr-namespace:ChargerUps.Gui"
+        Title="{Binding Title}" Width="1150" Height="780" MinWidth="700" MinHeight="450"
+        WindowStartupLocation="CenterScreen"
+        Cursor="{Binding IsBusy, Converter={StaticResource BusyCursor}}">
+    <DockPanel>
+        <!-- Line, address and connect; language and technical names are display options and work while connected -->
+        <WrapPanel DockPanel.Dock="Top" Style="{StaticResource Bar}">
+            <StackPanel IsEnabled="{Binding CanEditConnection}">
+                <TextBlock Text="{l:T conn.map}" Margin="4,0,4,0" />
+                <ComboBox ItemsSource="{Binding Connection.Maps}" DisplayMemberPath="Name" SelectedItem="{Binding Connection.SelectedMap}" Width="90" />
+                <TextBlock Text="{l:T conn.connection}" />
+                <ComboBox ItemsSource="{Binding Connection.Kinds}" SelectedItem="{Binding Connection.SelectedKind}" Width="100">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{l:Word conn.kind}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <!-- The address in the chosen kind's terms: a port to pick, or the model the simulator plays -->
+                <StackPanel Visibility="{Binding Connection.IsSerial, Converter={StaticResource VisibleWhen}}">
+                    <ComboBox ItemsSource="{Binding Connection.Ports}" SelectedItem="{Binding Connection.SelectedPort}" Width="80" />
+                    <Button Content="{l:T conn.refresh}" Command="{Binding Connection.RefreshPortsCommand}" />
+                </StackPanel>
+                <ComboBox ItemsSource="{Binding Connection.Models}" SelectedItem="{Binding Connection.SelectedModel}" Width="110"
+                          Visibility="{Binding Connection.IsSimulated, Converter={StaticResource VisibleWhen}}" />
+            </StackPanel>
+            <StackPanel IsEnabled="{Binding CanEditConnection}" ToolTip="{Binding Connection.AddressTip}">
+                <TextBlock Text="{l:T conn.address}" />
+                <ComboBox ItemsSource="{Binding Connection.AddressItems}" SelectedItem="{Binding Connection.SelectedAddress}" Width="230"
+                          Visibility="{Binding Connection.ManualAddress, Converter={StaticResource CollapsedWhen}}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{l:Word address, Path=Text}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBox Text="{Binding Connection.ManualAddressText, UpdateSourceTrigger=PropertyChanged}" Width="230"
+                         Visibility="{Binding Connection.ManualAddress, Converter={StaticResource VisibleWhen}}" />
+                <CheckBox Content="{l:T conn.manual}" IsChecked="{Binding Connection.ManualAddress}" />
+                <Button Content="{l:T conn.find}" Command="{Binding Connection.FindCommand}" />
+            </StackPanel>
+            <Button Content="{Binding ConnectText}" Command="{Binding Connection.ToggleConnectionCommand}" IsEnabled="{Binding CanToggleConnection}" FontWeight="SemiBold" />
+            <StackPanel>
+                <TextBlock Text="{l:T app.language}" Margin="16,0,4,0" />
+                <ComboBox ItemsSource="{Binding Connection.Languages}" SelectedItem="{Binding Connection.SelectedLanguage}" Width="90">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{l:Word language}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <CheckBox Content="{l:T app.tech-names}" IsChecked="{Binding TechNames}" />
+            </StackPanel>
+        </WrapPanel>
+
+        <!-- Connection facts on the left, current operation on the right -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem Width="130">
+                <TextBlock Text="{Binding StatusConnection}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="DimGray" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                    <Setter Property="Foreground" Value="ForestGreen" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LinkLost}" Value="True">
+                                    <Setter Property="Foreground" Value="Firebrick" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StatusBarItem>
+            <!-- Line quality as a square that looks pressable: a click tests the line, the panel above shows how it went -->
+            <StatusBarItem Padding="2,0">
+                <Grid>
+                    <Button x:Name="LineSquare" AutomationProperties.AutomationId="LineSquare" Command="{Binding Line.TestCommand}"
+                            ToolTip="{Binding Line.Tip}" ToolTipService.ShowOnDisabled="True" Width="24" Height="22" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#D0D0D0" />
+                                <Setter Property="Foreground" Value="#505050" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Box" CornerRadius="3" BorderThickness="1" BorderBrush="#70000000" Background="{TemplateBinding Background}">
+                                                <TextBlock Text="{Binding Line.QualityText}" Foreground="{TemplateBinding Foreground}" FontSize="10.5" FontWeight="SemiBold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Box" Property="BorderBrush" Value="Black" />
+                                                    <Setter TargetName="Box" Property="BorderThickness" Value="2" />
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Box" Property="Opacity" Value="0.75" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="Box" Property="Opacity" Value="0.6" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Line.Level}" Value="Good">
+                                        <Setter Property="Background" Value="#2E9E44" />
+                                        <Setter Property="Foreground" Value="White" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Line.Level}" Value="Fair">
+                                        <Setter Property="Background" Value="#F2C200" />
+                                        <Setter Property="Foreground" Value="Black" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Line.Level}" Value="Poor">
+                                        <Setter Property="Background" Value="#D93025" />
+                                        <Setter Property="Foreground" Value="White" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Popup x:Name="LinePopup" PlacementTarget="{Binding ElementName=LineSquare}" Placement="Top" VerticalOffset="-4"
+                           StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding Line.IsPanelOpen, Mode=TwoWay}">
+                        <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="Gray" BorderThickness="1" Padding="10,8">
+                            <StackPanel Width="300">
+                                <TextBlock Text="{l:T line.title}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock Text="{Binding Line.TestStatus}" />
+                                <StackPanel Visibility="{Binding Line.HasResult, Converter={StaticResource VisibleWhen}}">
+                                    <TextBlock Text="{Binding Line.TestLost}" />
+                                    <TextBlock Text="{Binding Line.TestTime}" />
+                                    <TextBlock Text="{Binding Line.Verdict}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,6,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Line.VerdictLevel}" Value="Good">
+                                                        <Setter Property="Foreground" Value="ForestGreen" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Line.VerdictLevel}" Value="Fair">
+                                                        <Setter Property="Foreground" Value="DarkGoldenrod" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Line.VerdictLevel}" Value="Poor">
+                                                        <Setter Property="Foreground" Value="Firebrick" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                                <Button Content="{l:T line.again}" Command="{Binding Line.TestCommand}" HorizontalAlignment="Right" Padding="10,2" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem Width="170" Content="{Binding StatusVia}" />
+            <Separator />
+            <StatusBarItem Width="110" Content="{Binding StatusAddress}" />
+            <Separator />
+            <StatusBarItem Width="140" Content="{Binding StatusLine}" />
+            <Separator />
+            <StatusBarItem Width="120" Content="{Binding StatusModel}" />
+            <Separator />
+            <StatusBarItem Content="{Binding Operation}" />
+        </StatusBar>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MinHeight="200" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="130" MinHeight="40" />
+            </Grid.RowDefinitions>
+            <TabControl x:Name="Tabs" Grid.Row="0" Margin="4,0,4,0">
+                <TabItem Header="{l:T tab.monitor}">
+                    <views:MonitorView />
+                </TabItem>
+                <TabItem Header="{l:T tab.settings}">
+                    <views:SettingsView />
+                </TabItem>
+                <TabItem Header="{l:T tab.control}">
+                    <views:ControlView />
+                </TabItem>
+                <TabItem Header="{l:T tab.info}">
+                    <views:InfoView />
+                </TabItem>
+            </TabControl>
+            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" />
+            <TextBox x:Name="LogBox" Grid.Row="2" Margin="4,0,4,2" IsReadOnly="True" TextWrapping="NoWrap"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" />
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,18 @@
+{
+  "name": "AGM 4x12 V, CSB GP1272 F2 7.2 Ah",
+  "description": "2.40 V/element charge, 2.275 V/element float, 1.80 V/element cut-off, 1.6 A charge (0.22C, datasheet maximum 2.16 A), end of charge at 0.3 A; -3 mV/C per element works once the NTC is plugged into CN12; no lithium wake-up; on battery below 132 V of 230 V mains (the lowest the unit takes), back at 142 V: 10 V apart, as each point is +-5 V; the garage mains often sits at 170-200 V",
+  "target": "DRS-*-48",
+  "set": {
+    "CURVE_CONFIG.CUVS": "custom",
+    "CURVE_CONFIG.TCS": "-3mV",
+    "CURVE_CV": 57.6,
+    "CURVE_FV": 54.6,
+    "CURVE_CC": 1.6,
+    "CURVE_TC": 0.3,
+    "BAT_UVP_SET": 43.2,
+    "Force_BAT_UVP_SET": 43.2,
+    "UPS_CONFIG.Wake_Up_EN": "off",
+    "AC_Fail_HL_SET": 132,
+    "AC_OK_HL_SET": 142
+  }
+}

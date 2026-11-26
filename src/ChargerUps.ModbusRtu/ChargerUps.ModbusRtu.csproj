@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Transport: Modbus RTU over a serial line or a simulated one. Knows no devices. -->
+  <ItemGroup>
+    <PackageReference Include="FluentModbus" />
+    <PackageReference Include="System.IO.Ports" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Shared\ChargerUps.Shared.csproj" />
+  </ItemGroup>
+</Project>

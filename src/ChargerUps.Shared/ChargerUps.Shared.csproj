@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Contracts and helpers every layer shares: the device contract, the catalog, rules, the sequential apply -->
+  <!-- The program's data travels with it: whatever uses ChargerUps.Shared, the app and its publish included, gets data\ beside it -->
+  <ItemGroup>
+    <Content
+      Include="$(MSBuildThisFileDirectory)..\..\data\**"
+      LinkBase="data"
+      CopyToOutputDirectory="PreserveNewest"
+      CopyToPublishDirectory="PreserveNewest"
+    />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ChargerUps.Shared.Tests" />
+  </ItemGroup>
+</Project>

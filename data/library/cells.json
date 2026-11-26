@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "cells": [
+    {
+      "id": "base-lto",
+      "baseline": true,
+      "chemistry": "LTO",
+      "manufacturer": "Base line",
+      "model": "LTO",
+      "maxV": 2.7,
+      "minV": 1.6,
+      "chargeV": 2.65,
+      "floatV": 2.55,
+      "cutoffV": 1.8,
+      "chargeC": 1,
+      "maxChargeC": 6,
+      "taperC": 0.1,
+      "chargeTempMinC": -20,
+      "chargeTempMaxC": 55,
+      "source": {
+        "verified": false,
+        "note": "Narrowest window shared by LG LGX L10D (1.6-2.7 V), Toshiba SCiB 20Ah (1.5-2.7 V), Leclanche LT34 (1.5-2.8 V, 6C continuous, end below C/10, charge -20..55 C) and OSN LTO-40Ah (1.5-2.8 V, 10C). Nominal varies 2.2-2.4 V, so none is given. Charge, float and cut-off voltages are estimates inside the window: no LTO datasheet gives float or a working cut-off.",
+        "links": [
+          "https://ailibat.com/product/lg-chem-2-2v-10ah-lgx-l10d-5-lto-pouch-battery-cell/",
+          "https://evlithium.com/Lithium-Titanate-Battery-LTO/scib-20ah-lto-battery-cell.html",
+          "https://www.leclanche.com/wp-content/uploads/2020/10/LECLANCHE-cell-datasheet-LT34-LTO-34Ah.pdf",
+          "https://drc.bz/wp-content/uploads/2019/07/OSN_POWER_LTO-40AH_datasheet.pdf"
+        ]
+      }
+    },
+    {
+      "id": "base-lfp",
+      "baseline": true,
+      "chemistry": "LFP",
+      "manufacturer": "Base line",
+      "model": "LiFePO4",
+      "nominalV": 3.2,
+      "maxV": 3.65,
+      "minV": 2.5,
+      "chargeV": 3.55,
+      "floatV": 3.375,
+      "cutoffV": 2.8,
+      "chargeC": 0.5,
+      "maxChargeC": 1,
+      "taperC": 0.05,
+      "chargeTempMinC": 5,
+      "chargeTempMaxC": 50,
+      "source": {
+        "verified": false,
+        "note": "Limits, 0.5C standard / 1C max charge and 0.05C end current from EVE LF280 and CBAK 40130FS specifications; charge 3.55 V and float 3.375 V per cell are Victron's 14.2 / 13.5 V for a 12.8 V battery; charging +5..+50 C is the narrowest (Victron; EVE 0..55 C with 0.2C below 10 C). Cut-off 2.8 V is an estimate.",
+        "links": [
+          "https://mikrocontroller.net/attachment/572319/LF280-280Ah-product_specification-version-e.pdf",
+          "https://www.nkon.nl/en/amfile/file/download/file/885/product/5904/",
+          "https://www.victronenergy.com/media/pg/Lithium_Battery_Smart/en/operation.html"
+        ]
+      }
+    },
+    {
+      "id": "base-li-ion",
+      "baseline": true,
+      "chemistry": "Li-ion",
+      "manufacturer": "Base line",
+      "model": "Li-ion (NMC/NCA/LCO)",
+      "nominalV": 3.6,
+      "maxV": 4.2,
+      "minV": 2.5,
+      "chargeV": 4.1,
+      "floatV": 4.0,
+      "cutoffV": 3.0,
+      "chargeC": 0.5,
+      "taperC": 0.05,
+      "chargeTempMinC": 0,
+      "chargeTempMaxC": 45,
+      "source": {
+        "verified": false,
+        "note": "Limits 2.5-4.2 V, 0.5C standard charge, 0.05C end current and charging 0..45 C from Samsung INR18650-30Q and Panasonic NCR18650B (below 10 C Panasonic allows 0.25C only). No max charge current: Panasonic does not state one. Charge 4.1 V, float 4.0 V and cut-off 3.0 V are estimates that keep a battery sitting on float off 4.2 V.",
+        "links": [
+          "https://old.nkon.nl/sk/k/30q-specs.pdf",
+          "https://files.batteryjunction.com/frontend/files/Panasonic-NCR18650B.pdf"
+        ]
+      }
+    },
+    {
+      "id": "base-agm-12v",
+      "baseline": true,
+      "chemistry": "AGM",
+      "manufacturer": "Base line",
+      "model": "AGM 12 V",
+      "nominalV": 12,
+      "maxV": 14.7,
+      "minV": 10.5,
+      "chargeV": 14.4,
+      "floatV": 13.65,
+      "cutoffV": 10.8,
+      "chargeC": 0.2,
+      "maxChargeC": 0.25,
+      "chargeTempMinC": -15,
+      "chargeTempMaxC": 50,
+      "tempCompMvPerC": -18,
+      "source": {
+        "verified": false,
+        "note": "Per 12 V block (six 2 V elements). Yuasa NP: float 2.275 V/element, cyclic 2.40-2.50, max initial current 0.25C, -3 mV/C/element on float, end 1.75 V/element at 20 h, float service -15..50 C. Victron AGM: absorption 14.2-14.6 V, float 13.5-13.8 V, end of discharge 10.8 V for 3 h or longer. Rolls AGM: charge current 20% of C20 (10-30%). Deka (East Penn) AGM: max 30 A per 100 Ah, finishing current 1-2 A per 100 Ah C20, taken as 0.02C end current.",
+        "links": [
+          "https://www.thierry-lequeu.fr/data/Yuasa3.pdf",
+          "https://cdn.enf.com.cn/z/pp/2024/5/b197812zjav6pudd/datasheet-gel-and-agm-batteries-en.pdf",
+          "https://support.rollsbattery.com/en/support/articles/4345-agm-charging",
+          "https://ressupply.com/documents/deka/Sealed_AGM_Charging_Guidelines.pdf"
+        ]
+      },
+      "taperC": 0.02
+    },
+    {
+      "id": "base-gel-12v",
+      "baseline": true,
+      "chemistry": "GEL",
+      "manufacturer": "Base line",
+      "model": "GEL 12 V",
+      "nominalV": 12,
+      "maxV": 14.4,
+      "minV": 10.5,
+      "chargeV": 14.1,
+      "floatV": 13.65,
+      "cutoffV": 10.8,
+      "chargeC": 0.2,
+      "maxChargeC": 0.3,
+      "taperC": 0.02,
+      "tempCompMvPerC": -18,
+      "source": {
+        "verified": false,
+        "note": "Per 12 V block. Voltages from Victron GEL only: absorption 14.1-14.4 V, float 13.5-13.8 V, end of discharge 10.8 V for 3 h or longer. Rolls GEL: charge current 20% of C20 (10-30%), compensation 3 mV/C per 2 V element. End current 0.02C is an estimate by analogy with AGM: no GEL source gives one (Rolls and Deka end absorption by time). Charging temperature not stated. Voltages need a second source.",
+        "links": [
+          "https://cdn.enf.com.cn/z/pp/2024/5/b197812zjav6pudd/datasheet-gel-and-agm-batteries-en.pdf",
+          "https://support.rollsbattery.com/en/support/solutions/articles/222287-battery-charging-gel"
+        ]
+      }
+    },
+    {
+      "id": "lg-lgx-l10d",
+      "chemistry": "LTO",
+      "manufacturer": "LG Chem",
+      "model": "LGX L10D",
+      "capacityAh": 10,
+      "nominalV": 2.2,
+      "maxV": 2.7,
+      "minV": 1.6,
+      "chargeC": 1,
+      "source": {
+        "verified": false,
+        "note": "No LG datasheet found; limits and 1C standard charge from a reseller listing for LGX L10D-5. BMW 48 V module label 44 V 10 Ah (20S) agrees with 2.2 V nominal. Charge temperature range is contradictory between sources and left out.",
+        "links": [
+          "https://ailibat.com/product/lg-chem-2-2v-10ah-lgx-l10d-5-lto-pouch-battery-cell/",
+          "https://batteryhookup.com/products/48v-lto-bmw-lg-chem-20-000-cycles-20-cells-complete"
+        ]
+      }
+    },
+    {
+      "id": "csb-gp1272-f2",
+      "chemistry": "AGM",
+      "manufacturer": "CSB",
+      "model": "GP1272 F2",
+      "capacityAh": 7.2,
+      "nominalV": 12,
+      "maxV": 15.0,
+      "minV": 10.5,
+      "chargeV": 14.4,
+      "floatV": 13.65,
+      "cutoffV": 10.8,
+      "maxChargeA": 2.16,
+      "chargeTempMinC": -15,
+      "chargeTempMaxC": 40,
+      "tempCompMvPerC": -18,
+      "source": {
+        "verified": true,
+        "note": "Per 12 V block (six 2 V elements); the blocks of an APC RBC116 cartridge. CSB GP1272: 7.2 Ah at the 20 h rate to 1.75 V/element; standby 2.25-2.30 V/element (2.275 typical); cycle use 2.40-2.50 V/element, the lower end taken for a UPS that lives on float; maximum charging current 2.16 A (0.3C), the newer GP1272 F2 28W sheet gives 2.80 A; charge -15..40 C. Cut-off 1.80 V/element: the discharge tables end at 1.67-1.80 V/element, and a light load means a long discharge. The CSB sheets give no temperature compensation: -3 mV/C per element is the usual VRLA float figure (Yuasa NP).",
+        "links": [
+          "https://www.farnell.com/datasheets/1581951.pdf",
+          "https://csb-battery.com/wp-content/uploads/2026/03/CSB-Datasheet-GP1272F2-12V28W-01312026.pdf"
+        ]
+      }
+    },
+    {
+      "id": "lp-lifepo4-12v-30ah",
+      "chemistry": "LFP",
+      "manufacturer": "LogicPower",
+      "model": "LP LiFePO4 12.8 V 30 Ah LCD (BMS 30A/15A)",
+      "capacityAh": 30,
+      "nominalV": 12.8,
+      "maxV": 14.6,
+      "minV": 10.5,
+      "chargeV": 14.2,
+      "floatV": 13.5,
+      "cutoffV": 11.2,
+      "maxChargeA": 15,
+      "chargeTempMinC": 0,
+      "chargeTempMaxC": 40,
+      "source": {
+        "verified": false,
+        "note": "A ready 12.8 V battery (4S, own BMS), so one record is the whole battery. From the seller's listing of the 32 Ah model with the same BMS (no manufacturer datasheet found): 4S1P, max 14.6 V, min 10.5 V, BMS charge 15 A / discharge 30 A, charge 0..40 C. LogicPower gives 14.6 V for both buffer and cyclic charging - that is 3.65 V per cell, the cells' maximum and the BMS cut-off; working values are Victron's for a 12.8 V LFP battery instead: 14.2 V charge, 13.5 V float. Cut-off 2.8 V per cell is an estimate kept above the BMS.",
+        "links": [
+          "https://vencon.ua/products/lp-lifepo4-12-8v-32-ah-410wh-bms-30a15a-plastik-lcd-dlya-ibp",
+          "https://www.victronenergy.com/media/pg/Lithium_Battery_Smart/en/operation.html"
+        ]
+      }
+    }
+  ]
+}

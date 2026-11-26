@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The WPF window: views only. What the window does lives in ChargerUps.Gui.ViewModels and is tested without it -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ChargerUps</AssemblyName>
+    <RootNamespace>ChargerUps.Gui</RootNamespace>
+    <!-- The exe's file description; the libraries keep their assembly names -->
+    <AssemblyTitle>Charger &amp; UPS Configurator</AssemblyTitle>
+    <!-- Windows takes the exe icon for the windows and the taskbar too; Assets/*.svg are its sources -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Gui.ViewModels\ChargerUps.Gui.ViewModels.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The monitoring chart: live time series with zoom, pan and several y axes -->
+    <PackageReference Include="ScottPlot.WPF" />
+    <!-- Ships for .NET Framework only and runs on .NET as is: NU1701 says so for every ScottPlot.WPF user -->
+    <PackageReference Include="SkiaSharp.Views.WPF" NoWarn="NU1701" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The core knows no device and references no driver: it talks to a device only through IDevice -->
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Shared\ChargerUps.Shared.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+{
+  "name": "LiFePO4 12.8 V, LogicPower LP 30 Ah (BMS 30A/15A)",
+  "description": "14.2 V charge, 13.5 V float (3.55 / 3.375 V per cell, below the BMS cut-off at 3.65), 10 A charge (0.33C, BMS limit 15 A), end of charge at 1.5 A (0.05C), cut-off 11.2 V above the BMS; lithium wake-up on, no temperature compensation; on battery below 132 V of 230 V mains, back at 142 V. Charging below 0 C is not allowed",
+  "target": "DRS-*-12",
+  "set": {
+    "CURVE_CC": 10,
+    "CURVE_CV": 14.2,
+    "CURVE_FV": 13.5,
+    "CURVE_TC": 1.5,
+    "CURVE_CONFIG.CUVS": "custom",
+    "CURVE_CONFIG.TCS": "off",
+    "BAT_UVP_SET": 11.2,
+    "Force_BAT_UVP_SET": 11.2,
+    "UPS_CONFIG.Wake_Up_EN": "on",
+    "AC_Fail_HL_SET": 132,
+    "AC_OK_HL_SET": 142
+  }
+}

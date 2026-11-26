@@ -1,0 +1,258 @@
+<UserControl x:Class="ChargerUps.Gui.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ChargerUps.Gui"
+             xmlns:l="clr-namespace:ChargerUps.Gui"
+             xmlns:settings="clr-namespace:ChargerUps.Gui.ViewModels.Settings;assembly=ChargerUps.Gui.ViewModels">
+    <!-- «Settings»: the device («Device») beside the open profile («In profile»), the difference written on request, the curve of both -->
+    <UserControl.Resources>
+        <local:BindingProxy x:Key="Window" Data="{Binding}" />
+        <!-- Right click on a row: ticks for writing, then the profile column, mirrored around the row itself;
+             "all" means what is shown, untick and remove reach hidden rows too -->
+        <ContextMenu x:Key="RowMenu" x:Shared="False">
+            <MenuItem Header="{l:T menu.select-all}" Command="{Binding Data.Settings.SelectAllCommand, Source={StaticResource Window}}" />
+            <MenuItem Header="{Binding Section}" HeaderStringFormat="{l:T menu.select-section}"
+                      Command="{Binding Data.Settings.SelectSectionCommand, Source={StaticResource Window}}" CommandParameter="{Binding}" />
+            <Separator />
+            <MenuItem Header="{Binding Section}" HeaderStringFormat="{l:T menu.unselect-section}"
+                      Command="{Binding Data.Settings.UnselectSectionCommand, Source={StaticResource Window}}" CommandParameter="{Binding}" />
+            <MenuItem Header="{l:T menu.select-none}" Command="{Binding Data.Settings.SelectNoneCommand, Source={StaticResource Window}}" />
+            <Separator />
+            <MenuItem Header="{l:T menu.take-all}" Command="{Binding Data.Settings.TakeAllCommand, Source={StaticResource Window}}" />
+            <MenuItem Header="{Binding Section}" HeaderStringFormat="{l:T menu.take-section}"
+                      Command="{Binding Data.Settings.TakeSectionCommand, Source={StaticResource Window}}" CommandParameter="{Binding}" />
+            <MenuItem Header="{Binding Label}" HeaderStringFormat="{l:T menu.take-row}"
+                      Command="{Binding Data.Settings.TakeRowCommand, Source={StaticResource Window}}" CommandParameter="{Binding}" />
+            <Separator />
+            <MenuItem Header="{Binding Label}" HeaderStringFormat="{l:T menu.drop-row}"
+                      Command="{Binding Data.Settings.DropRowCommand, Source={StaticResource Window}}" CommandParameter="{Binding}" />
+            <MenuItem Header="{Binding Section}" HeaderStringFormat="{l:T menu.drop-section}"
+                      Command="{Binding Data.Settings.DropSectionCommand, Source={StaticResource Window}}" CommandParameter="{Binding}" />
+            <MenuItem Header="{l:T menu.drop-all}" Command="{Binding Data.Settings.DropAllCommand, Source={StaticResource Window}}" />
+        </ContextMenu>
+        <!-- The cell's own colour shows through: a difference from the device stays visible while editing -->
+        <!-- Shown once the parameter is in the profile; emptied to type anew, it stays until left, then the cell is out of it -->
+        <Style x:Key="ProfileBox" TargetType="TextBox" BasedOn="{StaticResource CellBox}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ShowProfileText}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <!-- The profile file: works without the link -->
+        <WrapPanel DockPanel.Dock="Top" Style="{StaticResource Bar}" IsEnabled="{Binding CanUseDevice}">
+            <Button Content="{l:T profile.open}" Command="{Binding Profile.OpenCommand}" />
+            <Button Content="{l:T profile.save}" Command="{Binding Profile.SaveCommand}" />
+            <Button Content="{l:T profile.save-as}" Command="{Binding Profile.SaveAsCommand}" />
+            <Button Content="{l:T profile.close}" Command="{Binding Profile.CloseCommand}" />
+            <Button Content="{l:T settings.pick-battery}" Command="{Binding Settings.PickBatteryCommand}" />
+            <StackPanel>
+                <TextBlock Text="{l:T profile.fits}" />
+                <ComboBox ItemsSource="{Binding Profile.Targets}" DisplayMemberPath="Text" SelectedItem="{Binding Profile.SelectedTarget}" Width="280" />
+            </StackPanel>
+            <!-- The file's own name and description, when it has them -->
+            <TextBlock Text="{Binding Profile.Title}" Foreground="DimGray" ToolTipService.IsEnabled="{Binding Profile.HasAbout}">
+                <TextBlock.ToolTip>
+                    <TextBlock Text="{Binding Profile.About}" TextWrapping="Wrap" MaxWidth="480" />
+                </TextBlock.ToolTip>
+            </TextBlock>
+        </WrapPanel>
+        <!-- The device: reading and writing wait for the link -->
+        <WrapPanel DockPanel.Dock="Top" Style="{StaticResource Bar}" IsEnabled="{Binding CanUseDevice}">
+            <Button Content="{l:T common.read}" Command="{Binding Settings.ReadCommand}" IsEnabled="{Binding CanTalk}" />
+            <Button Content="{l:T write.apply}" Command="{Binding Write.ApplyCommand}" IsEnabled="{Binding CanTalk}" FontWeight="SemiBold" />
+            <CheckBox Content="{l:T write.force}" IsChecked="{Binding Write.Force}" Foreground="Firebrick" ToolTip="{l:T write.force-tip}" />
+            <CheckBox Content="{l:T write.backup}" IsChecked="{Binding Write.Backup}" ToolTip="{l:T write.backup-tip}" />
+            <Button Content="{l:T write.save-backup}" Command="{Binding Write.SaveBackupCommand}" IsEnabled="{Binding CanTalk}" ToolTip="{l:T write.save-backup-tip}" />
+            <Button Content="{l:T write.rollback}" Command="{Binding Write.RollbackCommand}" IsEnabled="{Binding CanTalk}" />
+            <StackPanel>
+                <TextBlock Text="{l:T settings.section}" />
+                <ComboBox ItemsSource="{Binding Settings.Sections}" SelectedItem="{Binding Settings.SelectedSection}" Width="160">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{l:Word settings.sections}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="{l:T settings.show}" />
+                <ComboBox ItemsSource="{Binding Settings.Shows}" SelectedItem="{Binding Settings.SelectedShow}" Width="110">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{l:Word settings.shows}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+        </WrapPanel>
+        <!-- The curve's width is set in code: it takes what the table columns leave -->
+        <Grid x:Name="Body">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="300" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="CurveColumn" Width="400" MinWidth="250" />
+            </Grid.ColumnDefinitions>
+            <!-- All rows realized, so column widths are final once read and the curve does not jump while scrolling -->
+            <DataGrid x:Name="Table" ItemsSource="{Binding Settings.VisibleRows}" EnableRowVirtualization="False">
+                <DataGrid.Style>
+                    <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                        <Style.Triggers>
+                            <!-- Maps without a curve block give the table the whole width -->
+                            <DataTrigger Binding="{Binding Settings.HasCurve}" Value="False">
+                                <Setter Property="Grid.ColumnSpan" Value="3" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.Style>
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="ContextMenu" Value="{StaticResource RowMenu}" />
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="{l:T settings.col.write}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <!-- Only a difference from the device can be written -->
+                                <CheckBox IsChecked="{Binding Select, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Change}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{l:T settings.col.section}" Binding="{Binding Section, Mode=OneWay}" />
+                    <DataGridTemplateColumn Header="{l:T settings.col.parameter}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Label}" ToolTip="{Binding LabelTip}" VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="ID" Binding="{Binding Name, Mode=OneWay}"
+                                        Visibility="{Binding Data.TechNames, Source={StaticResource Window}, Converter={StaticResource VisibleWhen}}" />
+                    <DataGridTemplateColumn Header="{l:T settings.col.device}" SortMemberPath="Value">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <TextBlock Text="{Binding Value}" VerticalAlignment="Center" Margin="2,0,2,0"
+                                               Visibility="{Binding ShowValueTick, Converter={StaticResource CollapsedWhen}}" />
+                                    <!-- What the device holds, not an editor: «In profile» is where it changes -->
+                                    <CheckBox IsChecked="{Binding ValueOn, Mode=OneWay}" IsHitTestVisible="False" Focusable="False"
+                                              VerticalAlignment="Center" Margin="2,0,2,0"
+                                              Visibility="{Binding ShowValueTick, Converter={StaticResource VisibleWhen}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="{l:T settings.col.profile}" MinWidth="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <!-- A difference from the device: the editor sits on a coloured pad, which a combo box cannot hide -->
+                                <Border Padding="3,1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Change}" Value="True">
+                                                    <Setter Property="Background" Value="#6FA8DC" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <!-- «+» until the parameter is in the profile, then its editor; a value outside the range turns red and says why.
+                                         PropertyChanged everywhere: the row's binding group would otherwise hold the value until the row is left -->
+                                    <Grid>
+                                        <TextBox x:Name="ProfileText" Text="{Binding InProfile, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding ProfileError}"
+                                                 Style="{StaticResource ProfileBox}" />
+                                        <CheckBox IsChecked="{Binding ProfileOn, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="ProfileTick"
+                                                  VerticalAlignment="Center" Margin="2,0,2,0"
+                                                  Visibility="{Binding ShowProfileTick, Converter={StaticResource VisibleWhen}}" />
+                                        <Button Content="+" ToolTip="{l:T settings.add-tip}"
+                                                Foreground="Gray" Background="Transparent" BorderThickness="0" Padding="4,0,4,0"
+                                                HorizontalAlignment="Left" Cursor="Hand" AutomationProperties.AutomationId="ProfileAdd"
+                                                Command="{Binding Data.Settings.TakeRowCommand, Source={StaticResource Window}}" CommandParameter="{Binding}"
+                                                IsEnabled="{Binding CanAdd}">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ShowProfileAdd}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=ProfileText}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding ProfileChoice, UpdateSourceTrigger=PropertyChanged}"
+                                                  Visibility="{Binding ShowProfileList, Converter={StaticResource VisibleWhen}}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock x:Name="Item" Text="{l:Word settings.option}" />
+                                                    <!-- The way out reads grey in the list and empty in the closed box, where no ComboBoxItem is above it -->
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding}" Value="{x:Static settings:SettingRowViewModel.NotInProfile}">
+                                                            <Setter TargetName="Item" Property="Foreground" Value="Gray" />
+                                                        </DataTrigger>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding}" Value="{x:Static settings:SettingRowViewModel.NotInProfile}" />
+                                                                <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter TargetName="Item" Property="Visibility" Value="Hidden" />
+                                                        </MultiDataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{l:T common.unit}" Binding="{Binding Unit, Mode=OneWay}" />
+                    <DataGridTextColumn Header="{l:T settings.col.range}" Binding="{Binding Range, Mode=OneWay}" />
+                    <DataGridTextColumn Header="{l:T common.status}" Binding="{l:Word settings.status, Path=Status}" MinWidth="60">
+                        <DataGridTextColumn.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="ToolTip" Value="{Binding Error}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Status}" Value="OK">
+                                        <Setter Property="Background" Value="#C6EFCE" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="ERROR">
+                                        <Setter Property="Background" Value="#FFC7CE" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.CellStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="{l:T settings.col.problem}" Binding="{Binding Problem, Mode=OneWay}">
+                        <DataGridTextColumn.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Problem, Converter={StaticResource NotEmpty}}" Value="True">
+                                        <Setter Property="Background" Value="#FFEB9C" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.CellStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="{l:T settings.col.description}" Binding="{Binding Description, Mode=OneWay}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <GridSplitter x:Name="Splitter" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent"
+                          Visibility="{Binding Settings.HasCurve, Converter={StaticResource VisibleWhen}}" />
+            <local:CurveView x:Name="Curve" Grid.Column="2" Snapshot="{Binding Settings.Curve}"
+                             Visibility="{Binding Settings.HasCurve, Converter={StaticResource VisibleWhen}}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

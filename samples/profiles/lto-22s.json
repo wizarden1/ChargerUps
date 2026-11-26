@@ -1,0 +1,15 @@
+{
+  "name": "DRS-480-48 2026-11-16 22:51",
+  "target": "DRS-480-48",
+  "set": {
+    "CURVE_CC": 7.7,
+    "CURVE_CV": 58.3,
+    "CURVE_FV": 56.1,
+    "CURVE_TC": 1.0,
+    "CURVE_CONFIG.CUVS": "custom",
+    "CURVE_CONFIG.TCS": "off",
+    "BAT_UVP_SET": 39.6,
+    "Force_BAT_UVP_SET": 39.6,
+    "UPS_CONFIG.Wake_Up_EN": "on"
+  }
+}

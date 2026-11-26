@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Battery knowledge: cell library and battery-level targets. A charger enters only as its catalog. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Shared\ChargerUps.Shared.csproj" />
+  </ItemGroup>
+</Project>

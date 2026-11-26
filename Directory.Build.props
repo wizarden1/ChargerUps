@@ -1,0 +1,36 @@
+<Project>
+  <!-- Settings every project of the solution shares; a project overrides only what differs (the WPF app targets net10.0-windows) -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- What file properties and Task Manager show for every assembly of the program -->
+    <Product>Charger &amp; UPS Configurator</Product>
+    <Copyright>Copyright (c) 2026 Dennis Ananyin</Copyright>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Microsoft's recommended rules, not only the default few; exceptions are in .editorconfig, each with its reason -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Style rules from .editorconfig (braces, unused usings) fail the build too, not only the editor -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- The compiler reports unused usings only with documentation on. Not every member needs a comment (CS1591),
+         and a param tag is written only for the parameter that needs one (CS1573) -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+  <!-- A file CSharpier would change fails the build; "dotnet csharpier format ." at the root fixes it -->
+  <PropertyGroup>
+    <CSharpier_Check>true</CSharpier_Check>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CSharpier.MsBuild" PrivateAssets="all" />
+    <!-- The complexity limit CA1502 checks against -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory).config/CodeMetricsConfig.txt" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Symbols inside each dll: line numbers in stack traces, and no loose .pdb files next to the published exe -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+</Project>

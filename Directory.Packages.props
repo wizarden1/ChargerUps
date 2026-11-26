@@ -1,0 +1,22 @@
+<Project>
+  <!-- Central package management: one version per package for the whole solution -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="FluentModbus" Version="5.3.2" />
+    <PackageVersion Include="System.IO.Ports" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="ScottPlot.WPF" Version="5.1.59" />
+    <!-- The version ScottPlot.WPF itself depends on; move it together with ScottPlot -->
+    <PackageVersion Include="SkiaSharp.Views.WPF" Version="3.119.0" />
+    <!-- The module ships none of it, pwsh brings its own: the latest 7.6 patch, whose dependencies carry the security fixes -->
+    <PackageVersion Include="System.Management.Automation" Version="7.6.10" />
+    <!-- pwsh hosted inside the module's tests -->
+    <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.6.10" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <!-- Same version as the csharpier tool in .config/dotnet-tools.json: the build checks what the tool formats -->
+    <PackageVersion Include="CSharpier.MsBuild" Version="1.4.0" />
+  </ItemGroup>
+</Project>

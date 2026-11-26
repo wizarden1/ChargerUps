@@ -1,0 +1,2212 @@
+{
+  "mapVersion": "1.16.0",
+  "family": "DRS",
+  "source": "MEAN WELL DRS-240,480 manual (DRS-240,480-20240403EN) + DRS-480-SPEC 2022-03-14",
+  "transport": {
+    "modbus": {
+      "mode": "RTU",
+      "baud": 115200,
+      "dataBits": 8,
+      "parity": "none",
+      "stopBits": 1,
+      "slaveId": {
+        "base": "0x80",
+        "range": [
+          "0x80",
+          "0x83"
+        ],
+        "default": "0x83",
+        "set": "Set by jumpers A0/A1 to GND on connector CN12:",
+        "broadcast": "0x00",
+        "hints": {
+          "0x80": "A0 and A1 shorted to GND",
+          "0x81": "A1 shorted to GND",
+          "0x82": "A0 shorted to GND",
+          "0x83": "no jumpers, factory default"
+        }
+      },
+      "functions": {
+        "holding": "0x03",
+        "input": "0x04",
+        "writeSingle": "0x06"
+      },
+      "maxReadWords": 125,
+      "maxReadWordsNote": "Manual example reads 6 words across two registers (0x80-0x85); longer runs unverified. A refused run (Modbus exception) drops the driver to one register per request; a device that stays silent on long reads needs 1 here.",
+      "byteOrder": "big-endian, CRC low byte first",
+      "timing": {
+        "minRequestPeriodMs": 50,
+        "maxResponseMs": 12.5,
+        "minPacketMarginMs": 12.5
+      },
+      "rj45": {
+        "6": "D+",
+        "7": "D-",
+        "8": "GND_AUX"
+      },
+      "rj45Note": "Verified on DRS-480-48: pin 7 D+ (A), pin 6 D- (B), pin 8 GND_AUX. The manual's wiring text (5.4.3) and the 2022 spec say pin 6 D+; the pin table is right.",
+      "dipRequired": "Pins 2,3 OFF (default programmable) for custom curve. The DIP is read at power-up only: a change on a running unit is ignored until mains and battery are both off (verified on DRS-480-48)",
+      "crcTestVectors": [
+        {
+          "frame": "83 03 00 80 00 06",
+          "crc": "DA 02"
+        },
+        {
+          "frame": "83 04 00 60 00 01",
+          "crc": "2F F6"
+        },
+        {
+          "frame": "83 04 02 15 7C",
+          "crc": "CE 5F"
+        },
+        {
+          "frame": "83 06 00 00 00 01",
+          "crc": "56 28"
+        },
+        {
+          "frame": "83 06 00 20 15 E0",
+          "crc": "99 3A"
+        }
+      ]
+    },
+    "can": {
+      "frame": "CAN 2.0B extended",
+      "bitrate": 250000,
+      "messageId": {
+        "fromDevice": "0x000C00XX",
+        "fromMaster": "0x000C01XX",
+        "broadcast": "0x000C01FF"
+      },
+      "byteOrder": "little-endian",
+      "timing": {
+        "minRequestPeriodMs": 20,
+        "maxResponseMs": 5,
+        "minPacketMarginMs": 5
+      }
+    }
+  },
+  "factorCodes": {
+    "0x0": null,
+    "0x4": 0.001,
+    "0x5": 0.01,
+    "0x6": 0.1,
+    "0x7": 1,
+    "0x8": 10,
+    "0x9": 100
+  },
+  "identify": {
+    "model": [
+      "MFR_MODEL_B0B5",
+      "MFR_MODEL_B6B11"
+    ]
+  },
+  "scaling": {
+    "register": "SCALING_FACTOR"
+  },
+  "monitor": [
+    "READ_VIN",
+    "READ_VOUT",
+    "READ_IOUT",
+    "READ_VBAT",
+    "READ_IBAT",
+    "READ_TEMPERATURE_1",
+    "READ_BAT_TEMPERATURE",
+    "SYSTEM_STATUS.CHG_UPS",
+    "CHG_STATUS",
+    "FAULT_STATUS"
+  ],
+  "curve": {
+    "desc": "Charge curve schematic: which parameter is which point on the CC -> CV -> float curve; stages: which flag says the charger is in each stage",
+    "roles": {
+      "chargeCurrent": "CURVE_CC",
+      "boostVoltage": "CURVE_CV",
+      "floatVoltage": "CURVE_FV",
+      "taperCurrent": "CURVE_TC",
+      "ccTimeout": "CURVE_CC_TIMEOUT",
+      "cvTimeout": "CURVE_CV_TIMEOUT",
+      "floatTimeout": "CURVE_FV_TIMEOUT"
+    },
+    "stages": {
+      "cc": "CHG_STATUS.CCM",
+      "cv": "CHG_STATUS.CVM",
+      "float": "CHG_STATUS.FVM",
+      "discharge": "CHG_STATUS.DCM"
+    },
+    "preset": {
+      "name": "CURVE_CONFIG.CUVS",
+      "programmable": "custom",
+      "note": "Other values select a built-in curve. Verified on DRS-480-48: with a DIP preset CUVS reads the preset, while CURVE_CV/FV/CC/TC keep the programmed values; the device charges by the preset (AGM preset measured: CV 58.23 V, float 55.85 V against 58.4/56.0 in the table; the table gives CC 7.7 A for every preset)"
+    }
+  },
+  "mains": {
+    "desc": "Which flag says the mains are gone or out of range: the monitoring chart marks those stretches",
+    "lost": "FAULT_STATUS.AC_FAIL"
+  },
+  "imports": {
+    "sbp001": {
+      "desc": "MEAN WELL SBP-001 program files",
+      "series": { "19": "DRS-240", "20": "DRS-480" },
+      "voltages": { "1": "12", "2": "24", "3": "48", "6": "36" },
+      "keys": {
+        "CC Setting": { "name": "CURVE_CC" },
+        "TC Setting": { "name": "CURVE_TC" },
+        "CV Setting": { "name": "CURVE_CV" },
+        "FV Setting": { "name": "CURVE_FV" },
+        "CC Timeout": { "name": "CURVE_CC_TIMEOUT" },
+        "CV Timeout": { "name": "CURVE_CV_TIMEOUT" },
+        "FV Timeout": { "name": "CURVE_FV_TIMEOUT" },
+        "CC Timeout Check": { "name": "CURVE_CONFIG.CCTOE", "values": { "False": "off", "True": "on" } },
+        "CV Timeout Check": { "name": "CURVE_CONFIG.CVTOE", "values": { "False": "off", "True": "on" } },
+        "FV Timeout Check": { "name": "CURVE_CONFIG.FVTOE", "values": { "False": "off", "True": "on" } },
+        "Temperature Compensation": { "name": "CURVE_CONFIG.TCS", "values": { "0": "off", "1": "-3mV", "2": "-4mV", "3": "-5mV" } },
+        "Curve Define": { "name": "CURVE_CONFIG.CUVS", "values": { "0": "custom", "1": "gel", "2": "flooded", "3": "agm" } },
+        "Stage": { "name": "CURVE_CONFIG.STGS", "values": { "3": "3stage", "2": "2stage" } },
+        "Curve Disable": { "name": "CURVE_CONFIG.CUVE", "values": { "0": "curve", "1": "vi" } }
+      }
+    }
+  },
+  "battery": {
+    "desc": "Battery wizard: which parameters take battery-level targets beyond the curve, what each chemistry class needs, and hardware steps Modbus cannot do",
+    "roles": {
+      "cutoffVoltage": [
+        "BAT_UVP_SET",
+        "Force_BAT_UVP_SET"
+      ]
+    },
+    "fixed": {
+      "lithium": {
+        "CURVE_CONFIG.CUVS": "custom",
+        "CURVE_CONFIG.TCS": "off",
+        "UPS_CONFIG.Wake_Up_EN": "on"
+      },
+      "leadAcid": {
+        "CURVE_CONFIG.CUVS": "custom",
+        "UPS_CONFIG.Wake_Up_EN": "off"
+      }
+    },
+    "notes": [
+      {
+        "id": "dip-curve",
+        "text": "DIP switches 2 and 3 must be OFF, otherwise the charger ignores the programmed curve; switch them with the unit off, the DIP is read at power-up"
+      },
+      {
+        "id": "dip-stages",
+        "text": "DIP switch 1 sets 2 or 3 charge stages; Modbus cannot change it"
+      },
+      {
+        "id": "no-cold-cutoff",
+        "class": "lithium",
+        "text": "The charger has no low-temperature charge cut-off: blocking charge in the cold is the BMS's job"
+      },
+      {
+        "id": "tcs-ntc",
+        "class": "leadAcid",
+        "text": "Temperature compensation works only with the battery NTC connected; set it by hand"
+      }
+    ]
+  },
+  "simulation": {
+    "ascii": {
+      "MFR_ID_B0B5": "MEANWE",
+      "MFR_ID_B6B11": "LL",
+      "MFR_LOCATION_B0B2": "TWN",
+      "MFR_DATE_B0B5": "240403",
+      "MFR_SERIAL_B0B5": "240403",
+      "MFR_SERIAL_B6B11": "000001"
+    },
+    "bytes": {
+      "MFR_REVISION_B0B5": "0A 0A 0A FF FF FF"
+    },
+    "factorCodes": {
+      "VOUT": 5,
+      "IOUT": 5,
+      "VIN": 6,
+      "FAN_SPEED": 0,
+      "TEMPERATURE_1": 6,
+      "CURVE_TIMEOUT": 7,
+      "IIN": 0
+    },
+    "readings": {
+      "READ_VIN": 230.0,
+      "READ_IOUT": 1.2,
+      "READ_TEMPERATURE_1": 31.5,
+      "READ_IBAT": 0.35,
+      "READ_BAT_TEMPERATURE": 12.0
+    },
+    "mirror": {
+      "READ_VOUT": "VOUT_SET",
+      "READ_VBAT": "CURVE_FV"
+    },
+    "flags": {
+      "CHG_STATUS": [
+        "FVM"
+      ],
+      "SYSTEM_STATUS": [
+        "DC_OK",
+        "INITIAL_STATE"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "left": "CURVE_FV",
+      "op": "<=",
+      "right": "CURVE_CV",
+      "source": "manual"
+    },
+    {
+      "left": "BAT_UVP_SET",
+      "op": "<",
+      "right": "CURVE_FV",
+      "source": "derived"
+    },
+    {
+      "left": "Force_BAT_UVP_SET",
+      "op": "<",
+      "right": "CURVE_FV",
+      "source": "derived"
+    }
+  ],
+  "sections": [
+    {
+      "id": "charge",
+      "label": "Charging"
+    },
+    {
+      "id": "battery",
+      "label": "Battery protection"
+    },
+    {
+      "id": "mains",
+      "label": "Mains"
+    },
+    {
+      "id": "ups",
+      "label": "UPS"
+    },
+    {
+      "id": "output",
+      "label": "Output"
+    },
+    {
+      "id": "system",
+      "label": "System"
+    },
+    {
+      "id": "measurements",
+      "label": "Measurements"
+    },
+    {
+      "id": "status",
+      "label": "Status"
+    },
+    {
+      "id": "device",
+      "label": "Device"
+    }
+  ],
+  "composites": {
+    "MFR_ID": {
+      "label": "Manufacturer",
+      "section": "device",
+      "parts": [
+        "MFR_ID_B0B5",
+        "MFR_ID_B6B11"
+      ]
+    },
+    "MFR_MODEL": {
+      "label": "Model",
+      "section": "device",
+      "parts": [
+        "MFR_MODEL_B0B5",
+        "MFR_MODEL_B6B11"
+      ]
+    },
+    "MFR_SERIAL": {
+      "label": "Serial number",
+      "section": "device",
+      "parts": [
+        "MFR_SERIAL_B0B5",
+        "MFR_SERIAL_B6B11"
+      ]
+    }
+  },
+  "registers": {
+    "OPERATION": {
+      "desc": "Remote ON/OFF",
+      "role": "command",
+      "note": "Verified on DRS-480-48 with mains present: off stops the output and the charger, and the battery does not feed the output (VOUT fell to ~0 V in 15 s, DC_OK cleared); on restarts the charge from CC",
+      "label": "Output on/off",
+      "section": "output",
+      "modbus": {
+        "addr": "0x0000",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0000",
+        "bytes": 1
+      },
+      "access": "rw",
+      "type": "u16",
+      "default": 1,
+      "values": {
+        "off": 0,
+        "on": 1
+      }
+    },
+    "VOUT_SET": {
+      "desc": "Output voltage setpoint (AC mode)",
+      "label": "Output voltage on mains",
+      "section": "output",
+      "modbus": {
+        "addr": "0x0020",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0020",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "FAULT_STATUS": {
+      "desc": "Abnormal status",
+      "label": "Faults",
+      "section": "status",
+      "modbus": {
+        "addr": "0x0040",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0040",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "bits",
+      "fields": {
+        "FAN_FAIL": {
+          "label": "Fault: fan",
+          "pos": 0,
+          "len": 1,
+          "supported": false
+        },
+        "OTP": {
+          "pos": 1,
+          "len": 1,
+          "desc": "Over temperature protection",
+          "label": "Fault: internal overheat"
+        },
+        "OVP": {
+          "pos": 2,
+          "len": 1,
+          "desc": "Output over-voltage protection",
+          "label": "Fault: output overvoltage"
+        },
+        "OLP": {
+          "pos": 3,
+          "len": 1,
+          "desc": "Output over-current protection",
+          "label": "Fault: output overload"
+        },
+        "SHORT": {
+          "pos": 4,
+          "len": 1,
+          "desc": "Short circuit protection",
+          "label": "Fault: short circuit"
+        },
+        "AC_FAIL": {
+          "pos": 5,
+          "len": 1,
+          "desc": "AC abnormal",
+          "label": "Fault: mains out of range"
+        },
+        "OP_OFF": {
+          "pos": 6,
+          "len": 1,
+          "desc": "DC turned off (manual: DC status). Measured on DRS-480-48: set with AC_FAIL while the battery feeds the output (DC_OK stays set), and by OPERATION off, when the output goes dead (DC_OK clears)",
+          "label": "Converter off"
+        },
+        "HI_TEMP": {
+          "pos": 7,
+          "len": 1,
+          "desc": "High ambient temperature",
+          "label": "Fault: high ambient temperature"
+        }
+      }
+    },
+    "READ_VIN": {
+      "desc": "AC input voltage",
+      "label": "Mains voltage",
+      "section": "measurements",
+      "modbus": {
+        "addr": "0x0050",
+        "words": 1,
+        "fc": "input"
+      },
+      "can": {
+        "code": "0x0050",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "u16",
+      "unit": "Vac",
+      "factor": {
+        "group": "VIN",
+        "nominal": 0.1,
+        "source": "manual"
+      },
+      "range": [
+        80,
+        305
+      ]
+    },
+    "READ_VOUT": {
+      "desc": "Output voltage",
+      "label": "Output voltage",
+      "section": "measurements",
+      "modbus": {
+        "addr": "0x0060",
+        "words": 1,
+        "fc": "input"
+      },
+      "can": {
+        "code": "0x0060",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "READ_IOUT": {
+      "desc": "Output current",
+      "label": "Output current",
+      "section": "measurements",
+      "modbus": {
+        "addr": "0x0061",
+        "words": 1,
+        "fc": "input"
+      },
+      "can": {
+        "code": "0x0061",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "u16",
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "READ_TEMPERATURE_1": {
+      "desc": "Internal ambient temperature",
+      "label": "Internal temperature",
+      "section": "measurements",
+      "modbus": {
+        "addr": "0x0062",
+        "words": 1,
+        "fc": "input"
+      },
+      "can": {
+        "code": "0x0062",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "s16",
+      "unit": "C",
+      "factor": {
+        "group": "TEMPERATURE_1",
+        "nominal": 0.1,
+        "source": "manual"
+      },
+      "range": [
+        -40,
+        110
+      ]
+    },
+    "MFR_ID_B0B5": {
+      "desc": "Manufacturer name, chars 0-5",
+      "label": "Manufacturer, part 1",
+      "section": "device",
+      "modbus": {
+        "addr": "0x0080",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0080",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_ID_B6B11": {
+      "desc": "Manufacturer name, chars 6-11",
+      "label": "Manufacturer, part 2",
+      "section": "device",
+      "modbus": {
+        "addr": "0x0083",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0081",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_MODEL_B0B5": {
+      "desc": "Model name, chars 0-5",
+      "label": "Model, part 1",
+      "section": "device",
+      "modbus": {
+        "addr": "0x0086",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0082",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_MODEL_B6B11": {
+      "desc": "Model name, chars 6-11",
+      "label": "Model, part 2",
+      "section": "device",
+      "modbus": {
+        "addr": "0x0089",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0083",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_REVISION_B0B5": {
+      "desc": "Firmware version per MCU, 0xFF = no MCU",
+      "label": "Firmware versions",
+      "section": "device",
+      "modbus": {
+        "addr": "0x008C",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0084",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "bytes",
+      "note": "Byte value / 10 = revision, e.g. 0x0D = R01.3"
+    },
+    "MFR_LOCATION_B0B2": {
+      "desc": "Manufacture place (TWN/CHN)",
+      "label": "Made in",
+      "section": "device",
+      "modbus": {
+        "addr": "0x008F",
+        "words": 2,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0085",
+        "bytes": 3
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "MFR_DATE_B0B5": {
+      "desc": "Manufacture date YYMMDD",
+      "label": "Manufacture date",
+      "section": "device",
+      "modbus": {
+        "addr": "0x0091",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0086",
+        "bytes": 6
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "MFR_SERIAL_B0B5": {
+      "desc": "Serial number, part 1",
+      "label": "Serial number, part 1",
+      "section": "device",
+      "modbus": {
+        "addr": "0x0094",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0087",
+        "bytes": 6
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "MFR_SERIAL_B6B11": {
+      "desc": "Serial number, part 2",
+      "label": "Serial number, part 2",
+      "section": "device",
+      "modbus": {
+        "addr": "0x0097",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x0088",
+        "bytes": 6
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "CURVE_CC": {
+      "desc": "Constant current",
+      "label": "Charge current",
+      "section": "charge",
+      "modbus": {
+        "addr": "0x00B0",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B0",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "can-table"
+      },
+      "chargerOnly": true
+    },
+    "CURVE_CV": {
+      "desc": "Constant (boost) voltage",
+      "label": "Charge voltage (CV)",
+      "section": "charge",
+      "aliases": [
+        "CURVE_VBST"
+      ],
+      "modbus": {
+        "addr": "0x00B1",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B1",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "can-table"
+      },
+      "chargerOnly": true
+    },
+    "CURVE_FV": {
+      "desc": "Float voltage",
+      "label": "Float voltage",
+      "section": "charge",
+      "aliases": [
+        "CURVE_VFLOAT"
+      ],
+      "modbus": {
+        "addr": "0x00B2",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B2",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "can-table"
+      },
+      "chargerOnly": true
+    },
+    "CURVE_TC": {
+      "desc": "Taper current: CV stage ends below it (not temperature compensation)",
+      "label": "Charge end current",
+      "section": "charge",
+      "aliases": [
+        "CURVE_ITAPER"
+      ],
+      "modbus": {
+        "addr": "0x00B3",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B3",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "can-table"
+      },
+      "chargerOnly": true
+    },
+    "CURVE_CONFIG": {
+      "desc": "Charge curve configuration",
+      "label": "Charge curve settings",
+      "section": "charge",
+      "modbus": {
+        "addr": "0x00B4",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B4",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "bits",
+      "chargerOnly": true,
+      "fields": {
+        "CUVS": {
+          "pos": 0,
+          "len": 2,
+          "desc": "Charge curve selection",
+          "label": "Charge curve",
+          "values": {
+            "custom": 0,
+            "gel": 1,
+            "flooded": 2,
+            "agm": 3
+          },
+          "default": 0
+        },
+        "TCS": {
+          "pos": 2,
+          "len": 2,
+          "desc": "Temperature compensation, mV/C per lead-acid cell; needs NTC, clamped to 0-40 C",
+          "label": "Temperature compensation",
+          "values": {
+            "off": 0,
+            "-3mV": 1,
+            "-4mV": 2,
+            "-5mV": 3
+          },
+          "default": 1
+        },
+        "STGS": {
+          "pos": 6,
+          "len": 1,
+          "desc": "Stage count, set by DIP switch 1 and read back from it (verified on DRS-480-48); not writable over Modbus",
+          "label": "Charge stages (DIP 1)",
+          "values": {
+            "3stage": 0,
+            "2stage": 1
+          },
+          "default": 0,
+          "writable": false,
+          "role": "info"
+        },
+        "CUVE": {
+          "label": "Curve mode",
+          "pos": 7,
+          "len": 1,
+          "values": {
+            "vi": 0,
+            "curve": 1
+          },
+          "default": 1,
+          "writable": false,
+          "role": "info"
+        },
+        "CCTOE": {
+          "pos": 8,
+          "len": 1,
+          "desc": "CC timeout indication enable",
+          "label": "Report CC stage timeout",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        },
+        "CVTOE": {
+          "pos": 9,
+          "len": 1,
+          "desc": "CV timeout indication enable",
+          "label": "Report CV stage timeout",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        },
+        "FVTOE": {
+          "pos": 10,
+          "len": 1,
+          "desc": "Float timeout indication enable",
+          "label": "Report float stage timeout",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        }
+      }
+    },
+    "CURVE_CC_TIMEOUT": {
+      "desc": "CC stage timeout",
+      "label": "CC stage timeout",
+      "section": "charge",
+      "modbus": {
+        "addr": "0x00B5",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B5",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "min",
+      "factor": {
+        "group": "CURVE_TIMEOUT",
+        "nominal": 1,
+        "source": "manual"
+      },
+      "chargerOnly": true,
+      "range": [
+        60,
+        64800
+      ],
+      "default": 600
+    },
+    "CURVE_CV_TIMEOUT": {
+      "desc": "CV stage timeout",
+      "label": "CV stage timeout",
+      "section": "charge",
+      "modbus": {
+        "addr": "0x00B6",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B6",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "min",
+      "factor": {
+        "group": "CURVE_TIMEOUT",
+        "nominal": 1,
+        "source": "manual"
+      },
+      "chargerOnly": true,
+      "range": [
+        60,
+        64800
+      ],
+      "default": 600
+    },
+    "CURVE_FV_TIMEOUT": {
+      "desc": "Float stage timeout",
+      "label": "Float stage timeout",
+      "section": "charge",
+      "aliases": [
+        "CURVE_FLOAT_TIMEOUT"
+      ],
+      "modbus": {
+        "addr": "0x00B7",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B7",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "min",
+      "factor": {
+        "group": "CURVE_TIMEOUT",
+        "nominal": 1,
+        "source": "manual"
+      },
+      "chargerOnly": true,
+      "range": [
+        60,
+        64800
+      ],
+      "default": 600
+    },
+    "CHG_STATUS": {
+      "desc": "Charging status",
+      "label": "Charging state",
+      "section": "status",
+      "modbus": {
+        "addr": "0x00B8",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00B8",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "bits",
+      "chargerOnly": true,
+      "fields": {
+        "FULLM": {
+          "pos": 0,
+          "len": 1,
+          "desc": "Fully charged",
+          "label": "Fully charged"
+        },
+        "CCM": {
+          "pos": 1,
+          "len": 1,
+          "desc": "In CC stage",
+          "label": "Stage: CC"
+        },
+        "CVM": {
+          "pos": 2,
+          "len": 1,
+          "desc": "In CV stage",
+          "label": "Stage: CV"
+        },
+        "FVM": {
+          "pos": 3,
+          "len": 1,
+          "desc": "In float stage",
+          "label": "Stage: float"
+        },
+        "DCM": {
+          "pos": 7,
+          "len": 1,
+          "desc": "Battery discharging",
+          "label": "Battery discharging"
+        },
+        "NTCER": {
+          "pos": 10,
+          "len": 1,
+          "desc": "Temperature sensor circuit shorted",
+          "label": "Temperature sensor shorted"
+        },
+        "BTNC": {
+          "pos": 11,
+          "len": 1,
+          "desc": "No battery detected",
+          "label": "No battery detected"
+        },
+        "BUFFTOF": {
+          "pos": 12,
+          "len": 1,
+          "desc": "Buffering timed out",
+          "label": "Battery run time expired"
+        },
+        "CCTOF": {
+          "pos": 13,
+          "len": 1,
+          "desc": "CC stage timed out",
+          "label": "CC stage timed out"
+        },
+        "CVTOF": {
+          "pos": 14,
+          "len": 1,
+          "desc": "CV stage timed out",
+          "label": "CV stage timed out"
+        },
+        "FVTOF": {
+          "pos": 15,
+          "len": 1,
+          "desc": "Float stage timed out",
+          "label": "Float stage timed out"
+        }
+      }
+    },
+    "SCALING_FACTOR": {
+      "desc": "Factor codes per value group, see factorCodes",
+      "label": "Scaling factors",
+      "section": "device",
+      "modbus": {
+        "addr": "0x00C0",
+        "words": 3,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00C0",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "scaling",
+      "fields": {
+        "VOUT": {
+          "byte": 0,
+          "nibble": "low"
+        },
+        "IOUT": {
+          "byte": 0,
+          "nibble": "high"
+        },
+        "VIN": {
+          "byte": 1,
+          "nibble": "low"
+        },
+        "FAN_SPEED": {
+          "byte": 1,
+          "nibble": "high"
+        },
+        "TEMPERATURE_1": {
+          "byte": 2,
+          "nibble": "low"
+        },
+        "CURVE_TIMEOUT": {
+          "byte": 2,
+          "nibble": "high"
+        },
+        "IIN": {
+          "byte": 3,
+          "nibble": "low"
+        }
+      },
+      "note": "Byte 0 assumed to be the first byte on the wire (as with ASCII); check VOUT code = 0x5"
+    },
+    "SYSTEM_STATUS": {
+      "desc": "System status",
+      "label": "System state",
+      "section": "status",
+      "modbus": {
+        "addr": "0x00C3",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00C1",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "bits",
+      "fields": {
+        "M_S": {
+          "label": "Parallel mode",
+          "pos": 0,
+          "len": 1,
+          "supported": false
+        },
+        "DC_OK": {
+          "pos": 1,
+          "len": 1,
+          "desc": "Secondary DC output normal",
+          "label": "Output voltage OK"
+        },
+        "PFC_OK": {
+          "label": "PFC OK",
+          "pos": 2,
+          "len": 1,
+          "supported": false
+        },
+        "ORING_OFF": {
+          "label": "ORing MOSFET off",
+          "pos": 3,
+          "len": 1,
+          "supported": false
+        },
+        "ADL_ON": {
+          "label": "Dummy load on",
+          "pos": 4,
+          "len": 1,
+          "supported": false
+        },
+        "INITIAL_STATE": {
+          "pos": 5,
+          "len": 1,
+          "desc": "1 = initialization finished",
+          "label": "Initialization finished"
+        },
+        "EEPER": {
+          "pos": 6,
+          "len": 1,
+          "desc": "EEPROM access error",
+          "label": "EEPROM error"
+        },
+        "CHG_UPS": {
+          "label": "Mode: charging or UPS",
+          "pos": 7,
+          "len": 1,
+          "values": {
+            "charging": 0,
+            "ups": 1
+          }
+        }
+      }
+    },
+    "SYSTEM_CONFIG": {
+      "desc": "System configuration",
+      "label": "System settings",
+      "section": "system",
+      "modbus": {
+        "addr": "0x00C4",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00C2",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "bits",
+      "fields": {
+        "MOD_CTRL": {
+          "pos": 0,
+          "len": 1,
+          "desc": "CAN models: CAN_CTRL",
+          "label": "Modbus control",
+          "supported": false
+        },
+        "OPERATION_INIT": {
+          "pos": 1,
+          "len": 2,
+          "desc": "OPERATION state at power-on",
+          "note": "Verified on DRS-480-48 after a full power loss (no mains, no battery) following an OPERATION off: with on the output came back on, with previous it stayed off",
+          "label": "Output at power-on",
+          "default": 1,
+          "values": {
+            "off": 0,
+            "on": 1,
+            "previous": 2
+          }
+        },
+        "EEP_CONFIG": {
+          "pos": 8,
+          "len": 2,
+          "desc": "When changes are written to EEPROM",
+          "label": "When to save to EEPROM",
+          "values": {
+            "immediate": 0,
+            "delay1min": 1,
+            "delay10min": 2
+          },
+          "default": 0
+        },
+        "EEP_OFF": {
+          "pos": 10,
+          "len": 1,
+          "desc": "EEPROM storage on/off",
+          "label": "Save to EEPROM",
+          "values": {
+            "save": 0,
+            "nosave": 1
+          },
+          "default": 0
+        }
+      }
+    },
+    "BAT_UVP_SET": {
+      "desc": "Battery low cut-off in UPS mode",
+      "label": "Battery cut-off voltage",
+      "section": "battery",
+      "modbus": {
+        "addr": "0x00D0",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00D0",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "inferred"
+      }
+    },
+    "Force_BAT_UVP_SET": {
+      "desc": "Battery low cut-off in force-start mode",
+      "label": "Battery cut-off on force start",
+      "section": "battery",
+      "modbus": {
+        "addr": "0x00D1",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00D1",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "inferred"
+      }
+    },
+    "UPS_CONFIG": {
+      "desc": "UPS configuration",
+      "label": "UPS settings",
+      "section": "ups",
+      "modbus": {
+        "addr": "0x00D2",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00D2",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "bits",
+      "fields": {
+        "Life_Test_EN": {
+          "pos": 0,
+          "len": 1,
+          "desc": "Battery self-test every 30 s when Vbat >= rated and Ichg >= 5%",
+          "label": "Battery self-test",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 1
+        },
+        "UPS_OFF_EN": {
+          "pos": 1,
+          "len": 1,
+          "desc": "Allow force-start button to shut down",
+          "label": "Force-start button shuts down",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        },
+        "Time_Buff_EN": {
+          "pos": 2,
+          "len": 1,
+          "desc": "Enables TIME_BUFFERING",
+          "label": "Limit battery run time (T1)",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        },
+        "Wake_Up_EN": {
+          "pos": 3,
+          "len": 1,
+          "desc": "Lithium wake-up every 5 min; the one at power-on cannot be disabled",
+          "label": "Wake up lithium battery",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 1
+        },
+        "UPS_Delay_EN": {
+          "pos": 4,
+          "len": 1,
+          "desc": "Enables UPS_Delay_Time",
+          "label": "Use shutdown duration (T2)",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        },
+        "UPS_Shutdown_EN": {
+          "pos": 5,
+          "len": 1,
+          "desc": "Enables UPS_Shutdown_Time",
+          "label": "Use restart delay (T3)",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        }
+      }
+    },
+    "READ_VBAT": {
+      "desc": "Battery voltage",
+      "label": "Battery voltage",
+      "section": "measurements",
+      "modbus": {
+        "addr": "0x00D3",
+        "words": 1,
+        "fc": "input"
+      },
+      "can": {
+        "code": "0x00D3",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "can-table"
+      }
+    },
+    "READ_IBAT": {
+      "desc": "Battery current, negative = discharge",
+      "label": "Battery current (- = discharge)",
+      "section": "measurements",
+      "modbus": {
+        "addr": "0x00D4",
+        "words": 1,
+        "fc": "input"
+      },
+      "can": {
+        "code": "0x00D4",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "s16",
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "can-table"
+      }
+    },
+    "READ_BAT_TEMPERATURE": {
+      "desc": "Battery temperature (NTC)",
+      "label": "Battery temperature",
+      "section": "measurements",
+      "modbus": {
+        "addr": "0x00D5",
+        "words": 1,
+        "fc": "input"
+      },
+      "can": {
+        "code": "0x00D5",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "s16",
+      "unit": "C",
+      "factor": {
+        "group": "TEMPERATURE_1",
+        "nominal": 0.1,
+        "source": "can-table"
+      },
+      "range": [
+        -40,
+        110
+      ]
+    },
+    "AC_Fail_LL_SET": {
+      "desc": "AC fail low line point",
+      "label": "Mains 120 V: fail threshold",
+      "section": "mains",
+      "modbus": {
+        "addr": "0x00E0",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00E0",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "Vac",
+      "factor": {
+        "group": "VIN",
+        "nominal": 0.1,
+        "source": "inferred"
+      },
+      "range": [
+        82,
+        120
+      ],
+      "default": 82
+    },
+    "AC_Fail_HL_SET": {
+      "desc": "AC fail high line point",
+      "label": "Mains 230 V: fail threshold",
+      "section": "mains",
+      "modbus": {
+        "addr": "0x00E1",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00E1",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "Vac",
+      "factor": {
+        "group": "VIN",
+        "nominal": 0.1,
+        "source": "inferred"
+      },
+      "range": [
+        132,
+        182
+      ],
+      "default": 171.6
+    },
+    "AC_OK_LL_SET": {
+      "desc": "AC OK low line point",
+      "label": "Mains 120 V: return threshold",
+      "section": "mains",
+      "modbus": {
+        "addr": "0x00E2",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00E2",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "Vac",
+      "factor": {
+        "group": "VIN",
+        "nominal": 0.1,
+        "source": "inferred"
+      },
+      "range": [
+        87,
+        125
+      ],
+      "default": 87
+    },
+    "AC_OK_HL_SET": {
+      "desc": "AC OK high line point",
+      "label": "Mains 230 V: return threshold",
+      "section": "mains",
+      "modbus": {
+        "addr": "0x00E3",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00E3",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "Vac",
+      "factor": {
+        "group": "VIN",
+        "nominal": 0.1,
+        "source": "inferred"
+      },
+      "range": [
+        137,
+        187
+      ],
+      "default": 182.6
+    },
+    "TIME_BUFFERING": {
+      "desc": "T1: time from AC loss to start of shutdown",
+      "label": "Battery run time limit (T1)",
+      "section": "ups",
+      "modbus": {
+        "addr": "0x00E4",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00E4",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "min",
+      "factor": {
+        "group": null,
+        "nominal": 1,
+        "source": "inferred"
+      },
+      "range": [
+        60,
+        64800
+      ],
+      "default": 600,
+      "requires": "UPS_CONFIG.Time_Buff_EN"
+    },
+    "UPS_Delay_Time": {
+      "desc": "T2: shutdown duration",
+      "label": "Shutdown duration (T2)",
+      "section": "ups",
+      "modbus": {
+        "addr": "0x00E8",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00E7",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "s",
+      "factor": {
+        "group": null,
+        "nominal": 1,
+        "source": "inferred"
+      },
+      "range": [
+        60,
+        300
+      ],
+      "default": 60,
+      "requires": "UPS_CONFIG.UPS_Delay_EN"
+    },
+    "UPS_Shutdown_Time": {
+      "desc": "T3: delay from output off to restart",
+      "label": "Restart delay (T3)",
+      "section": "ups",
+      "modbus": {
+        "addr": "0x00E9",
+        "words": 1,
+        "fc": "holding"
+      },
+      "can": {
+        "code": "0x00E8",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "s",
+      "factor": {
+        "group": null,
+        "nominal": 1,
+        "source": "inferred"
+      },
+      "range": [
+        0,
+        60
+      ],
+      "default": 15,
+      "requires": "UPS_CONFIG.UPS_Shutdown_EN"
+    }
+  },
+  "models": {
+    "DRS-240-12": {
+      "series": "DRS-240",
+      "voltageClass": 12,
+      "leadAcidCells": 6,
+      "voltageTolerance": 0.12,
+      "ranges": {
+        "VOUT_SET": [
+          10,
+          14
+        ],
+        "CURVE_CV": [
+          9,
+          15
+        ],
+        "CURVE_FV": [
+          9,
+          15
+        ],
+        "BAT_UVP_SET": [
+          9.6,
+          12
+        ],
+        "Force_BAT_UVP_SET": [
+          8.4,
+          12
+        ],
+        "CURVE_CC": [
+          3.08,
+          15.4
+        ],
+        "CURVE_TC": [
+          0.4,
+          2
+        ],
+        "READ_VOUT": [
+          0,
+          15
+        ],
+        "READ_VBAT": [
+          0,
+          15
+        ],
+        "READ_IOUT": [
+          0,
+          20
+        ],
+        "READ_IBAT": [
+          -40,
+          20
+        ]
+      },
+      "defaults": {
+        "VOUT_SET": 12,
+        "CURVE_CV": 14.4,
+        "CURVE_FV": 13.8,
+        "BAT_UVP_SET": 10.44,
+        "Force_BAT_UVP_SET": 8.4,
+        "CURVE_CC": 15.4,
+        "CURVE_TC": 2
+      },
+      "dipPresets": {
+        "cc": 15.4,
+        "curves": {
+          "gel": {
+            "boost": 14.0,
+            "float": 13.6
+          },
+          "flooded": {
+            "boost": 14.2,
+            "float": 13.4
+          },
+          "agm_lifepo4": {
+            "boost": 14.6,
+            "float": 14.0
+          },
+          "programmable": {
+            "boost": 14.4,
+            "float": 13.8
+          }
+        }
+      }
+    },
+    "DRS-240-24": {
+      "series": "DRS-240",
+      "voltageClass": 24,
+      "leadAcidCells": 12,
+      "voltageTolerance": 0.24,
+      "ranges": {
+        "VOUT_SET": [
+          20,
+          28
+        ],
+        "CURVE_CV": [
+          18,
+          30
+        ],
+        "CURVE_FV": [
+          18,
+          30
+        ],
+        "BAT_UVP_SET": [
+          19.2,
+          24
+        ],
+        "Force_BAT_UVP_SET": [
+          16.8,
+          24
+        ],
+        "CURVE_CC": [
+          1.54,
+          7.7
+        ],
+        "CURVE_TC": [
+          0.2,
+          1
+        ],
+        "READ_VOUT": [
+          0,
+          30
+        ],
+        "READ_VBAT": [
+          0,
+          30
+        ],
+        "READ_IOUT": [
+          0,
+          10
+        ],
+        "READ_IBAT": [
+          -20,
+          10
+        ]
+      },
+      "defaults": {
+        "VOUT_SET": 24,
+        "CURVE_CV": 28.8,
+        "CURVE_FV": 27.6,
+        "BAT_UVP_SET": 20.88,
+        "Force_BAT_UVP_SET": 16.8,
+        "CURVE_CC": 7.7,
+        "CURVE_TC": 1
+      },
+      "dipPresets": {
+        "cc": 7.7,
+        "curves": {
+          "gel": {
+            "boost": 28.0,
+            "float": 27.2
+          },
+          "flooded": {
+            "boost": 28.4,
+            "float": 26.8
+          },
+          "agm_lifepo4": {
+            "boost": 29.2,
+            "float": 28.0
+          },
+          "programmable": {
+            "boost": 28.8,
+            "float": 27.6
+          }
+        }
+      }
+    },
+    "DRS-240-36": {
+      "series": "DRS-240",
+      "voltageClass": 36,
+      "leadAcidCells": 18,
+      "voltageTolerance": 0.36,
+      "ranges": {
+        "VOUT_SET": [
+          30,
+          42
+        ],
+        "CURVE_CV": [
+          27,
+          45
+        ],
+        "CURVE_FV": [
+          27,
+          45
+        ],
+        "BAT_UVP_SET": [
+          28.8,
+          36
+        ],
+        "Force_BAT_UVP_SET": [
+          25.2,
+          36
+        ],
+        "CURVE_CC": [
+          1.02,
+          5.1
+        ],
+        "CURVE_TC": [
+          0.13,
+          0.66
+        ],
+        "READ_VOUT": [
+          0,
+          45
+        ],
+        "READ_VBAT": [
+          0,
+          45
+        ],
+        "READ_IOUT": [
+          0,
+          6.6
+        ],
+        "READ_IBAT": [
+          -13.2,
+          6.6
+        ]
+      },
+      "defaults": {
+        "VOUT_SET": 36,
+        "CURVE_CV": 43.2,
+        "CURVE_FV": 41.4,
+        "BAT_UVP_SET": 31.32,
+        "Force_BAT_UVP_SET": 25.2,
+        "CURVE_CC": 5.1,
+        "CURVE_TC": 0.66
+      },
+      "dipPresets": {
+        "cc": 5.1,
+        "curves": {
+          "gel": {
+            "boost": 42.0,
+            "float": 40.8
+          },
+          "flooded": {
+            "boost": 42.6,
+            "float": 40.2
+          },
+          "agm_lifepo4": {
+            "boost": 43.8,
+            "float": 42.0
+          },
+          "programmable": {
+            "boost": 43.2,
+            "float": 41.4
+          }
+        }
+      }
+    },
+    "DRS-240-48": {
+      "series": "DRS-240",
+      "voltageClass": 48,
+      "leadAcidCells": 24,
+      "voltageTolerance": 0.48,
+      "ranges": {
+        "VOUT_SET": [
+          40,
+          56
+        ],
+        "CURVE_CV": [
+          36,
+          60
+        ],
+        "CURVE_FV": [
+          36,
+          60
+        ],
+        "BAT_UVP_SET": [
+          38.4,
+          48
+        ],
+        "Force_BAT_UVP_SET": [
+          33.6,
+          48
+        ],
+        "CURVE_CC": [
+          0.77,
+          3.85
+        ],
+        "CURVE_TC": [
+          0.1,
+          0.5
+        ],
+        "READ_VOUT": [
+          0,
+          60
+        ],
+        "READ_VBAT": [
+          0,
+          60
+        ],
+        "READ_IOUT": [
+          0,
+          5
+        ],
+        "READ_IBAT": [
+          -10,
+          5
+        ]
+      },
+      "defaults": {
+        "VOUT_SET": 48,
+        "CURVE_CV": 57.6,
+        "CURVE_FV": 55.2,
+        "BAT_UVP_SET": 41.76,
+        "Force_BAT_UVP_SET": 33.6,
+        "CURVE_CC": 3.85,
+        "CURVE_TC": 0.5
+      },
+      "dipPresets": {
+        "cc": 3.85,
+        "curves": {
+          "gel": {
+            "boost": 56.0,
+            "float": 54.4
+          },
+          "flooded": {
+            "boost": 56.8,
+            "float": 53.6
+          },
+          "agm_lifepo4": {
+            "boost": 58.4,
+            "float": 56.0
+          },
+          "programmable": {
+            "boost": 57.6,
+            "float": 55.2
+          }
+        }
+      }
+    },
+    "DRS-480-24": {
+      "series": "DRS-480",
+      "voltageClass": 24,
+      "leadAcidCells": 12,
+      "voltageTolerance": 0.24,
+      "ranges": {
+        "VOUT_SET": [
+          20,
+          28
+        ],
+        "CURVE_CV": [
+          18,
+          30
+        ],
+        "CURVE_FV": [
+          18,
+          30
+        ],
+        "BAT_UVP_SET": [
+          19.2,
+          24
+        ],
+        "Force_BAT_UVP_SET": [
+          16.8,
+          24
+        ],
+        "CURVE_CC": [
+          3.08,
+          15.4
+        ],
+        "CURVE_TC": [
+          0.4,
+          2
+        ],
+        "READ_VOUT": [
+          0,
+          30
+        ],
+        "READ_VBAT": [
+          0,
+          30
+        ],
+        "READ_IOUT": [
+          0,
+          20
+        ],
+        "READ_IBAT": [
+          -40,
+          20
+        ]
+      },
+      "defaults": {
+        "VOUT_SET": 24,
+        "CURVE_CV": 28.8,
+        "CURVE_FV": 27.6,
+        "BAT_UVP_SET": 20.88,
+        "Force_BAT_UVP_SET": 16.8,
+        "CURVE_CC": 15.4,
+        "CURVE_TC": 2
+      },
+      "dipPresets": {
+        "cc": 15.4,
+        "curves": {
+          "gel": {
+            "boost": 28.0,
+            "float": 27.2
+          },
+          "flooded": {
+            "boost": 28.4,
+            "float": 26.8
+          },
+          "agm_lifepo4": {
+            "boost": 29.2,
+            "float": 28.0
+          },
+          "programmable": {
+            "boost": 28.8,
+            "float": 27.6
+          }
+        }
+      }
+    },
+    "DRS-480-36": {
+      "series": "DRS-480",
+      "voltageClass": 36,
+      "leadAcidCells": 18,
+      "voltageTolerance": 0.36,
+      "ranges": {
+        "VOUT_SET": [
+          30,
+          42
+        ],
+        "CURVE_CV": [
+          27,
+          45
+        ],
+        "CURVE_FV": [
+          27,
+          45
+        ],
+        "BAT_UVP_SET": [
+          28.8,
+          36
+        ],
+        "Force_BAT_UVP_SET": [
+          25.2,
+          36
+        ],
+        "CURVE_CC": [
+          2.04,
+          10.2
+        ],
+        "CURVE_TC": [
+          0.27,
+          1.33
+        ],
+        "READ_VOUT": [
+          0,
+          45
+        ],
+        "READ_VBAT": [
+          0,
+          45
+        ],
+        "READ_IOUT": [
+          0,
+          13.3
+        ],
+        "READ_IBAT": [
+          -26.6,
+          13.3
+        ]
+      },
+      "defaults": {
+        "VOUT_SET": 36,
+        "CURVE_CV": 43.2,
+        "CURVE_FV": 41.4,
+        "BAT_UVP_SET": 31.32,
+        "Force_BAT_UVP_SET": 25.2,
+        "CURVE_CC": 10.2,
+        "CURVE_TC": 1.33
+      },
+      "dipPresets": {
+        "cc": 10.2,
+        "curves": {
+          "gel": {
+            "boost": 42.0,
+            "float": 40.8
+          },
+          "flooded": {
+            "boost": 42.6,
+            "float": 40.2
+          },
+          "agm_lifepo4": {
+            "boost": 43.8,
+            "float": 42.0
+          },
+          "programmable": {
+            "boost": 43.2,
+            "float": 41.4
+          }
+        }
+      }
+    },
+    "DRS-480-48": {
+      "series": "DRS-480",
+      "voltageClass": 48,
+      "leadAcidCells": 24,
+      "voltageTolerance": 0.48,
+      "ranges": {
+        "VOUT_SET": [
+          40,
+          56
+        ],
+        "CURVE_CV": [
+          36,
+          60
+        ],
+        "CURVE_FV": [
+          36,
+          60
+        ],
+        "BAT_UVP_SET": [
+          38.4,
+          48
+        ],
+        "Force_BAT_UVP_SET": [
+          33.6,
+          48
+        ],
+        "CURVE_CC": [
+          1.54,
+          7.7
+        ],
+        "CURVE_TC": [
+          0.2,
+          1
+        ],
+        "READ_VOUT": [
+          0,
+          60
+        ],
+        "READ_VBAT": [
+          0,
+          60
+        ],
+        "READ_IOUT": [
+          0,
+          10
+        ],
+        "READ_IBAT": [
+          -40,
+          20
+        ]
+      },
+      "defaults": {
+        "VOUT_SET": 48,
+        "CURVE_CV": 57.6,
+        "CURVE_FV": 55.2,
+        "BAT_UVP_SET": 41.8,
+        "Force_BAT_UVP_SET": 33.6,
+        "CURVE_CC": 7.7,
+        "CURVE_TC": 0.77,
+        "AC_Fail_LL_SET": 84,
+        "AC_OK_LL_SET": 89
+      },
+      "dipPresets": {
+        "cc": 7.7,
+        "curves": {
+          "gel": {
+            "boost": 56.0,
+            "float": 54.4
+          },
+          "flooded": {
+            "boost": 56.8,
+            "float": 53.6
+          },
+          "agm_lifepo4": {
+            "boost": 58.4,
+            "float": 56.0
+          },
+          "programmable": {
+            "boost": 57.6,
+            "float": 55.2
+          }
+        }
+      }
+    }
+  }
+}

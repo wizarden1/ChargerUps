@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The PowerShell module: cmdlets over the core for scripts and the console, pwsh 7.6 or later -->
+  <ItemGroup>
+    <!-- pwsh brings its own copy: compile against it, ship none of it, pass none of it on -->
+    <PackageReference
+      Include="System.Management.Automation"
+      PrivateAssets="all"
+      ExcludeAssets="runtime"
+    />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargerUps.Core\ChargerUps.Core.csproj" />
+    <ProjectReference Include="..\ChargerUps.ModbusMap\ChargerUps.ModbusMap.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- What Import-Module reads: the dll to load and the cmdlets to export -->
+    <None
+      Include="ChargerUps.psd1"
+      CopyToOutputDirectory="PreserveNewest"
+      CopyToPublishDirectory="PreserveNewest"
+    />
+  </ItemGroup>
+</Project>

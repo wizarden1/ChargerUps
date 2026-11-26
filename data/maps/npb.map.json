@@ -1,0 +1,1855 @@
+{
+  "mapVersion": "1.0.1",
+  "family": "NPB",
+  "source": "MEAN WELL NPB/NPP installation manual (1JJ8NPB,NPP-R6-E, 2023-11) + NPB-450/750/1200/1700 specs; checked on NPB-1700-48 through SBP-001",
+  "transport": {
+    "can": {
+      "frame": "CAN 2.0B extended",
+      "bitrate": 250000,
+      "messageId": {
+        "fromDevice": "0x000C00XX",
+        "fromMaster": "0x000C01XX",
+        "broadcast": "0x000C01FF"
+      },
+      "address": {
+        "range": [
+          "0x00",
+          "0x03"
+        ],
+        "default": "0x03",
+        "set": "Set by jumpers A0 (pin 2)/A1 (pin 1) to GND (pin 4) on connector CN71:",
+        "hints": {
+          "0x00": "A0 and A1 shorted to GND",
+          "0x01": "A1 shorted to GND",
+          "0x02": "A0 shorted to GND",
+          "0x03": "no jumpers, factory default"
+        }
+      },
+      "byteOrder": "little-endian",
+      "timing": {
+        "minRequestPeriodMs": 20,
+        "maxResponseMs": 5,
+        "minPacketMarginMs": 5
+      },
+      "note": "An unsupported command gets no answer. Through SBP-001 (cable SBP#1) Remote ON-OFF is left open, so the output is off while the programmer is connected"
+    }
+  },
+  "factorCodes": {
+    "0x0": null,
+    "0x4": 0.001,
+    "0x5": 0.01,
+    "0x6": 0.1,
+    "0x7": 1,
+    "0x8": 10,
+    "0x9": 100
+  },
+  "identify": {
+    "model": [
+      "MFR_MODEL_B0B5",
+      "MFR_MODEL_B6B11"
+    ]
+  },
+  "scaling": {
+    "register": "SCALING_FACTOR"
+  },
+  "monitor": [
+    "READ_VIN",
+    "READ_VOUT",
+    "READ_IOUT",
+    "READ_TEMPERATURE_1",
+    "CHG_STATUS",
+    "FAULT_STATUS"
+  ],
+  "curve": {
+    "desc": "Charge curve schematic: which parameter is which point on the CC -> CV -> float curve; stages: which flag says the charger is in each stage",
+    "roles": {
+      "chargeCurrent": "CURVE_CC",
+      "boostVoltage": "CURVE_CV",
+      "floatVoltage": "CURVE_FV",
+      "taperCurrent": "CURVE_TC",
+      "ccTimeout": "CURVE_CC_TIMEOUT",
+      "cvTimeout": "CURVE_CV_TIMEOUT",
+      "floatTimeout": "CURVE_FV_TIMEOUT"
+    },
+    "stages": {
+      "cc": "CHG_STATUS.CCM",
+      "cv": "CHG_STATUS.CVM",
+      "float": "CHG_STATUS.FVM"
+    },
+    "preset": {
+      "name": "CURVE_CONFIG.CUVS",
+      "programmable": "custom",
+      "note": "Other values select a built-in curve, as DIP 2 and 3 do"
+    }
+  },
+  "mains": {
+    "desc": "Which flag says the mains are gone or out of range: the monitoring chart marks those stretches",
+    "lost": "FAULT_STATUS.AC_FAIL"
+  },
+  "imports": {
+    "sbp001": {
+      "desc": "MEAN WELL SBP-001 program files",
+      "series": {
+        "15": "NPB-450",
+        "16": "NPB-750",
+        "17": "NPB-1200",
+        "18": "NPB-1700"
+      },
+      "voltages": {
+        "1": "12",
+        "2": "24",
+        "3": "48",
+        "5": "72"
+      },
+      "keys": {
+        "CC Setting": {
+          "name": "CURVE_CC"
+        },
+        "TC Setting": {
+          "name": "CURVE_TC"
+        },
+        "CV Setting": {
+          "name": "CURVE_CV"
+        },
+        "FV Setting": {
+          "name": "CURVE_FV"
+        },
+        "CC Timeout": {
+          "name": "CURVE_CC_TIMEOUT"
+        },
+        "CV Timeout": {
+          "name": "CURVE_CV_TIMEOUT"
+        },
+        "FV Timeout": {
+          "name": "CURVE_FV_TIMEOUT"
+        },
+        "CC Timeout Check": {
+          "name": "CURVE_CONFIG.CCTOE",
+          "values": {
+            "False": "off",
+            "True": "on"
+          }
+        },
+        "CV Timeout Check": {
+          "name": "CURVE_CONFIG.CVTOE",
+          "values": {
+            "False": "off",
+            "True": "on"
+          }
+        },
+        "FV Timeout Check": {
+          "name": "CURVE_CONFIG.FVTOE",
+          "values": {
+            "False": "off",
+            "True": "on"
+          }
+        },
+        "Temperature Compensation": {
+          "name": "CURVE_CONFIG.TCS",
+          "values": {
+            "0": "off",
+            "1": "-3mV",
+            "2": "-4mV",
+            "3": "-5mV"
+          }
+        },
+        "Curve Define": {
+          "name": "CURVE_CONFIG.CUVS",
+          "values": {
+            "0": "custom",
+            "1": "gel",
+            "2": "flooded",
+            "3": "agm"
+          }
+        },
+        "Curve Disable": {
+          "name": "CURVE_CONFIG.CUVE",
+          "values": {
+            "0": "curve",
+            "1": "vi"
+          }
+        }
+      },
+      "note": "Stage (2/3) is DIP switch 1 on NPB, no register holds it: the key is left out"
+    }
+  },
+  "battery": {
+    "desc": "Battery wizard: what each chemistry class needs and hardware steps CAN cannot do",
+    "fixed": {
+      "lithium": {
+        "CURVE_CONFIG.CUVS": "custom",
+        "CURVE_CONFIG.TCS": "off",
+        "CURVE_CONFIG.CUVE": "curve"
+      },
+      "leadAcid": {
+        "CURVE_CONFIG.CUVS": "custom",
+        "CURVE_CONFIG.CUVE": "curve"
+      }
+    },
+    "notes": [
+      {
+        "id": "dip-curve",
+        "text": "DIP switches 2 and 3 must be OFF: only the first curve is programmable, the others are presets"
+      },
+      {
+        "id": "dip-stages",
+        "text": "DIP switch 1 sets 2 or 3 charge stages (OFF = 3); CAN cannot change it. With 2 stages the output turns off when charging ends"
+      },
+      {
+        "id": "apply",
+        "text": "New charge settings take effect after mains off/on, Remote ON-OFF or output off/on"
+      },
+      {
+        "id": "no-cold-cutoff",
+        "class": "lithium",
+        "text": "The charger has no low-temperature charge cut-off: blocking charge in the cold is the BMS's job"
+      },
+      {
+        "id": "tcs-ntc",
+        "class": "leadAcid",
+        "text": "Temperature compensation needs the battery NTC connected and works in the float stage only"
+      }
+    ]
+  },
+  "simulation": {
+    "ascii": {
+      "MFR_ID_B0B5": "MEANWE",
+      "MFR_ID_B6B11": "LL",
+      "MFR_LOCATION_B0B2": "CHN",
+      "MFR_DATE_B0B5": "230207",
+      "MFR_SERIAL_B0B5": "230207",
+      "MFR_SERIAL_B6B11": "000001"
+    },
+    "bytes": {
+      "MFR_REVISION_B0B5": "0D 0B FF FF FF FF"
+    },
+    "factorCodes": {
+      "VOUT": 5,
+      "IOUT": 5,
+      "VIN": 6,
+      "FAN_SPEED": 0,
+      "TEMPERATURE_1": 6,
+      "CURVE_TIMEOUT": 7,
+      "IIN": 0
+    },
+    "readings": {
+      "READ_VIN": 230.0,
+      "READ_IOUT": 2.5,
+      "READ_TEMPERATURE_1": 31.5
+    },
+    "mirror": {
+      "READ_VOUT": "CURVE_FV"
+    },
+    "flags": {
+      "CHG_STATUS": [
+        "FVM"
+      ],
+      "SYSTEM_STATUS": [
+        "DC_OK"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "left": "CURVE_FV",
+      "op": "<=",
+      "right": "CURVE_CV",
+      "source": "manual"
+    }
+  ],
+  "sections": [
+    {
+      "id": "charge",
+      "label": "Charging"
+    },
+    {
+      "id": "output",
+      "label": "Output"
+    },
+    {
+      "id": "system",
+      "label": "System"
+    },
+    {
+      "id": "measurements",
+      "label": "Measurements"
+    },
+    {
+      "id": "status",
+      "label": "Status"
+    },
+    {
+      "id": "device",
+      "label": "Device"
+    }
+  ],
+  "composites": {
+    "MFR_ID": {
+      "label": "Manufacturer",
+      "section": "device",
+      "parts": [
+        "MFR_ID_B0B5",
+        "MFR_ID_B6B11"
+      ]
+    },
+    "MFR_MODEL": {
+      "label": "Model",
+      "section": "device",
+      "parts": [
+        "MFR_MODEL_B0B5",
+        "MFR_MODEL_B6B11"
+      ]
+    },
+    "MFR_SERIAL": {
+      "label": "Serial number",
+      "section": "device",
+      "parts": [
+        "MFR_SERIAL_B0B5",
+        "MFR_SERIAL_B6B11"
+      ]
+    }
+  },
+  "registers": {
+    "OPERATION": {
+      "desc": "ON/OFF control. The output also needs Remote ON-OFF (CN71 pins 7-8) closed: the SBP-001 cable leaves it open, so the output stays off while the programmer is connected. Off and on again applies new charge settings",
+      "label": "Output on/off",
+      "section": "output",
+      "can": {
+        "code": "0x0000",
+        "bytes": 1
+      },
+      "access": "rw",
+      "type": "u16",
+      "role": "command",
+      "default": 1,
+      "values": {
+        "off": 0,
+        "on": 1
+      }
+    },
+    "VOUT_SET": {
+      "desc": "Output voltage in power supply mode (CURVE_CONFIG.CUVE = vi); ignored in charger mode. Takes effect at once and is not kept: after a restart, Remote ON-OFF or OPERATION off/on the default comes back",
+      "label": "Output voltage (power supply mode)",
+      "section": "output",
+      "can": {
+        "code": "0x0020",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "role": "command",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      },
+      "note": "The manual's table gives a 0 V default; in charger mode it reads the model's default CV (57.6 V on NPB-1700-48, 14.4 V on NPB-1200-12)"
+    },
+    "IOUT_SET": {
+      "desc": "Output current in power supply mode (CURVE_CONFIG.CUVE = vi); ignored in charger mode. Takes effect at once and is not kept: after a restart, Remote ON-OFF or OPERATION off/on the default comes back",
+      "label": "Output current (power supply mode)",
+      "section": "output",
+      "can": {
+        "code": "0x0030",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "role": "command",
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "FAULT_STATUS": {
+      "desc": "Abnormal status",
+      "label": "Faults",
+      "section": "status",
+      "can": {
+        "code": "0x0040",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "bits",
+      "fields": {
+        "OTP": {
+          "pos": 1,
+          "len": 1,
+          "desc": "Over temperature protection",
+          "label": "Fault: internal overheat"
+        },
+        "OVP": {
+          "pos": 2,
+          "len": 1,
+          "desc": "Output over-voltage protection",
+          "label": "Fault: output overvoltage"
+        },
+        "OLP": {
+          "pos": 3,
+          "len": 1,
+          "desc": "Output over-current protection",
+          "label": "Fault: output overload"
+        },
+        "SHORT": {
+          "pos": 4,
+          "len": 1,
+          "desc": "Output short circuit protection",
+          "label": "Fault: short circuit"
+        },
+        "AC_FAIL": {
+          "pos": 5,
+          "len": 1,
+          "desc": "AC abnormal",
+          "label": "Fault: mains out of range"
+        },
+        "OP_OFF": {
+          "pos": 6,
+          "len": 1,
+          "desc": "Output turned off: OPERATION off or Remote ON-OFF open",
+          "label": "Output off"
+        },
+        "HI_TEMP": {
+          "pos": 7,
+          "len": 1,
+          "desc": "Internal temperature reached 95 C: the LED flashes red, the unit keeps working short of OTP",
+          "label": "Warning: internal temperature high"
+        }
+      }
+    },
+    "READ_VIN": {
+      "desc": "AC input voltage; the manual says NPB-450 and NPB-750 do not support it",
+      "label": "Mains voltage",
+      "section": "measurements",
+      "can": {
+        "code": "0x0050",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "u16",
+      "unit": "Vac",
+      "factor": {
+        "group": "VIN",
+        "nominal": 0.1,
+        "source": "manual"
+      },
+      "range": [
+        80,
+        264
+      ]
+    },
+    "READ_VOUT": {
+      "desc": "Output voltage, the battery's while charging",
+      "label": "Output voltage",
+      "section": "measurements",
+      "can": {
+        "code": "0x0060",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "u16",
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "READ_IOUT": {
+      "desc": "Output current; below the least value the model shows (manual 6.5) it reads 0",
+      "label": "Output current",
+      "section": "measurements",
+      "can": {
+        "code": "0x0061",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "u16",
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "READ_TEMPERATURE_1": {
+      "desc": "Internal ambient temperature",
+      "label": "Internal temperature",
+      "section": "measurements",
+      "can": {
+        "code": "0x0062",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "s16",
+      "unit": "C",
+      "factor": {
+        "group": "TEMPERATURE_1",
+        "nominal": 0.1,
+        "source": "manual"
+      },
+      "range": [
+        -40,
+        110
+      ]
+    },
+    "MFR_ID_B0B5": {
+      "desc": "Manufacturer name, chars 0-5",
+      "label": "Manufacturer, part 1",
+      "section": "device",
+      "can": {
+        "code": "0x0080",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_ID_B6B11": {
+      "desc": "Manufacturer name, chars 6-11",
+      "label": "Manufacturer, part 2",
+      "section": "device",
+      "can": {
+        "code": "0x0081",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_MODEL_B0B5": {
+      "desc": "Model name, chars 0-5",
+      "label": "Model, part 1",
+      "section": "device",
+      "can": {
+        "code": "0x0082",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_MODEL_B6B11": {
+      "desc": "Model name, chars 6-11",
+      "label": "Model, part 2",
+      "section": "device",
+      "can": {
+        "code": "0x0083",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "ascii"
+    },
+    "MFR_REVISION_B0B5": {
+      "desc": "Firmware version per MCU, 0xFF = no MCU",
+      "label": "Firmware versions",
+      "section": "device",
+      "can": {
+        "code": "0x0084",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "bytes",
+      "note": "Byte value / 10 = revision, e.g. 0x0D = R01.3 (DRS manual; NPB-1700-48 answers 0D 0B FF FF FF FF)"
+    },
+    "MFR_LOCATION_B0B2": {
+      "desc": "Manufacture place (TWN/CHN)",
+      "label": "Made in",
+      "section": "device",
+      "can": {
+        "code": "0x0085",
+        "bytes": 3
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "MFR_DATE_B0B5": {
+      "desc": "Manufacture date YYMMDD",
+      "label": "Manufacture date",
+      "section": "device",
+      "can": {
+        "code": "0x0086",
+        "bytes": 6
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "MFR_SERIAL_B0B5": {
+      "desc": "Serial number, part 1",
+      "label": "Serial number, part 1",
+      "section": "device",
+      "can": {
+        "code": "0x0087",
+        "bytes": 6
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "MFR_SERIAL_B6B11": {
+      "desc": "Serial number, part 2",
+      "label": "Serial number, part 2",
+      "section": "device",
+      "can": {
+        "code": "0x0088",
+        "bytes": 6
+      },
+      "access": "rw",
+      "type": "ascii",
+      "protect": true
+    },
+    "CURVE_CC": {
+      "desc": "Constant current of the charge curve; takes effect after mains off/on, Remote ON-OFF or OPERATION off/on",
+      "label": "Charge current",
+      "section": "charge",
+      "can": {
+        "code": "0x00B0",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "aliases": [
+        "CURVE_ICHG"
+      ],
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "CURVE_CV": {
+      "desc": "Constant (boost) voltage of the charge curve; takes effect after mains off/on, Remote ON-OFF or OPERATION off/on",
+      "label": "Charge voltage (CV)",
+      "section": "charge",
+      "can": {
+        "code": "0x00B1",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "aliases": [
+        "CURVE_VBST"
+      ],
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "CURVE_FV": {
+      "desc": "Float voltage of the charge curve, not above CV; takes effect after mains off/on, Remote ON-OFF or OPERATION off/on",
+      "label": "Float voltage",
+      "section": "charge",
+      "can": {
+        "code": "0x00B2",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "aliases": [
+        "CURVE_VFLOAT"
+      ],
+      "unit": "V",
+      "factor": {
+        "group": "VOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "CURVE_TC": {
+      "desc": "Taper current: the CV stage ends below it (not temperature compensation); takes effect after mains off/on, Remote ON-OFF or OPERATION off/on",
+      "label": "Charge end current",
+      "section": "charge",
+      "can": {
+        "code": "0x00B3",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "aliases": [
+        "CURVE_ITAPER"
+      ],
+      "unit": "A",
+      "factor": {
+        "group": "IOUT",
+        "nominal": 0.01,
+        "source": "manual"
+      }
+    },
+    "CURVE_CONFIG": {
+      "desc": "Charge curve configuration; takes effect after mains off/on, Remote ON-OFF or OPERATION off/on. Only the first curve is programmable (DIP 2 and 3 OFF)",
+      "label": "Charge curve settings",
+      "section": "charge",
+      "can": {
+        "code": "0x00B4",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "bits",
+      "note": "Manual table gives default 0004h, its own text 0x84 (CUVE = 1); NPB-1700-48 reads 0x0084",
+      "fields": {
+        "CUVS": {
+          "pos": 0,
+          "len": 2,
+          "desc": "Charge curve: custom or preset #1-#3 (the DIP order: gel, flooded, AGM)",
+          "label": "Charge curve",
+          "values": {
+            "custom": 0,
+            "gel": 1,
+            "flooded": 2,
+            "agm": 3
+          },
+          "default": 0
+        },
+        "TCS": {
+          "pos": 2,
+          "len": 2,
+          "desc": "mV/C per lead-acid cell; needs the NTC, 0-40 C, float stage only",
+          "label": "Temperature compensation",
+          "values": {
+            "off": 0,
+            "-3mV": 1,
+            "-4mV": 2,
+            "-5mV": 3
+          },
+          "default": 1
+        },
+        "CUVE": {
+          "pos": 7,
+          "len": 1,
+          "desc": "Charger (curve) or power supply (vi, VOUT_SET/IOUT_SET)",
+          "label": "Curve mode",
+          "values": {
+            "vi": 0,
+            "curve": 1
+          },
+          "default": 1
+        },
+        "CCTOE": {
+          "pos": 8,
+          "len": 1,
+          "desc": "CC timeout indication enable",
+          "label": "Report CC stage timeout",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        },
+        "CVTOE": {
+          "pos": 9,
+          "len": 1,
+          "desc": "CV timeout indication enable",
+          "label": "Report CV stage timeout",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        },
+        "FVTOE": {
+          "pos": 10,
+          "len": 1,
+          "desc": "Float timeout indication enable",
+          "label": "Report float stage timeout",
+          "values": {
+            "off": 0,
+            "on": 1
+          },
+          "default": 0
+        }
+      }
+    },
+    "CURVE_CC_TIMEOUT": {
+      "desc": "CC stage timeout",
+      "label": "CC stage timeout",
+      "section": "charge",
+      "can": {
+        "code": "0x00B5",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "min",
+      "factor": {
+        "group": "CURVE_TIMEOUT",
+        "nominal": 1,
+        "source": "manual"
+      },
+      "range": [
+        60,
+        64800
+      ],
+      "default": 600
+    },
+    "CURVE_CV_TIMEOUT": {
+      "desc": "CV stage timeout",
+      "label": "CV stage timeout",
+      "section": "charge",
+      "can": {
+        "code": "0x00B6",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "unit": "min",
+      "factor": {
+        "group": "CURVE_TIMEOUT",
+        "nominal": 1,
+        "source": "manual"
+      },
+      "range": [
+        60,
+        64800
+      ],
+      "default": 600
+    },
+    "CURVE_FV_TIMEOUT": {
+      "desc": "Float stage timeout",
+      "label": "Float stage timeout",
+      "section": "charge",
+      "can": {
+        "code": "0x00B7",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "u16",
+      "aliases": [
+        "CURVE_FLOAT_TIMEOUT"
+      ],
+      "unit": "min",
+      "factor": {
+        "group": "CURVE_TIMEOUT",
+        "nominal": 1,
+        "source": "manual"
+      },
+      "range": [
+        60,
+        64800
+      ],
+      "default": 600
+    },
+    "CHG_STATUS": {
+      "desc": "Charging status",
+      "label": "Charging state",
+      "section": "status",
+      "can": {
+        "code": "0x00B8",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "bits",
+      "fields": {
+        "FULLM": {
+          "pos": 0,
+          "len": 1,
+          "desc": "Fully charged",
+          "label": "Fully charged"
+        },
+        "CCM": {
+          "pos": 1,
+          "len": 1,
+          "desc": "In CC stage",
+          "label": "Stage: CC"
+        },
+        "CVM": {
+          "pos": 2,
+          "len": 1,
+          "desc": "In CV stage",
+          "label": "Stage: CV"
+        },
+        "FVM": {
+          "pos": 3,
+          "len": 1,
+          "desc": "In float stage",
+          "label": "Stage: float"
+        },
+        "WAKEUP_STOP": {
+          "pos": 6,
+          "len": 1,
+          "desc": "Battery wake-up unfinished",
+          "label": "Battery wake-up not finished"
+        },
+        "NTCER": {
+          "pos": 10,
+          "len": 1,
+          "desc": "Temperature compensation circuit shorted",
+          "label": "Temperature sensor shorted"
+        },
+        "BTNC": {
+          "pos": 11,
+          "len": 1,
+          "desc": "No battery detected",
+          "label": "No battery detected"
+        },
+        "CCTOF": {
+          "pos": 13,
+          "len": 1,
+          "desc": "CC stage timed out",
+          "label": "CC stage timed out"
+        },
+        "CVTOF": {
+          "pos": 14,
+          "len": 1,
+          "desc": "CV stage timed out",
+          "label": "CV stage timed out"
+        },
+        "FVTOF": {
+          "pos": 15,
+          "len": 1,
+          "desc": "Float stage timed out",
+          "label": "Float stage timed out"
+        }
+      }
+    },
+    "SCALING_FACTOR": {
+      "desc": "Factor codes per value group, see factorCodes",
+      "label": "Scaling factors",
+      "section": "device",
+      "can": {
+        "code": "0x00C0",
+        "bytes": 6
+      },
+      "access": "r",
+      "type": "scaling",
+      "note": "The manual says 2 bytes; NPB-1700-48 (2023) answers 6, 55 06 76 00 00 00, in the DRS layout",
+      "fields": {
+        "VOUT": {
+          "byte": 0,
+          "nibble": "low"
+        },
+        "IOUT": {
+          "byte": 0,
+          "nibble": "high"
+        },
+        "VIN": {
+          "byte": 1,
+          "nibble": "low"
+        },
+        "FAN_SPEED": {
+          "byte": 1,
+          "nibble": "high"
+        },
+        "TEMPERATURE_1": {
+          "byte": 2,
+          "nibble": "low"
+        },
+        "CURVE_TIMEOUT": {
+          "byte": 2,
+          "nibble": "high"
+        },
+        "IIN": {
+          "byte": 3,
+          "nibble": "low"
+        }
+      }
+    },
+    "SYSTEM_STATUS": {
+      "desc": "System status",
+      "label": "System state",
+      "section": "status",
+      "can": {
+        "code": "0x00C1",
+        "bytes": 2
+      },
+      "access": "r",
+      "type": "bits",
+      "fields": {
+        "DC_OK": {
+          "pos": 1,
+          "len": 1,
+          "desc": "1 = output voltage in range, as on DRS. The manual's NPB text says the reverse, but NPB-1700-48 with 0 V on its output reads 0 and NPB-1200-12 with 13.5 V from its battery reads 1, both with the output off",
+          "label": "Output voltage OK"
+        },
+        "INITIAL_STATE": {
+          "pos": 5,
+          "len": 1,
+          "desc": "1 = the unit is in its initial stage",
+          "label": "Initial stage (battery check)"
+        },
+        "EEPER": {
+          "pos": 6,
+          "len": 1,
+          "desc": "EEPROM access error: the unit stops, the LED goes off; power it off and on",
+          "label": "EEPROM error"
+        }
+      }
+    },
+    "SYSTEM_CONFIG": {
+      "desc": "System configuration",
+      "label": "System settings",
+      "section": "system",
+      "can": {
+        "code": "0x00C2",
+        "bytes": 2
+      },
+      "access": "rw",
+      "type": "bits",
+      "note": "Bit 0 is not in the manual: 1 on NPB-1700-48, 0 on NPB-1200-12; a write keeps it",
+      "fields": {
+        "OPERATION_INIT": {
+          "pos": 1,
+          "len": 2,
+          "desc": "OPERATION state at power-on",
+          "label": "Output at power-on",
+          "values": {
+            "off": 0,
+            "on": 1,
+            "previous": 2
+          },
+          "default": 1
+        }
+      }
+    }
+  },
+  "models": {
+    "NPB-450-12": {
+      "series": "NPB-450",
+      "voltageClass": 12,
+      "ranges": {
+        "VOUT_SET": [
+          10.5,
+          21
+        ],
+        "IOUT_SET": [
+          5,
+          25
+        ],
+        "CURVE_CV": [
+          10.5,
+          21
+        ],
+        "CURVE_FV": [
+          10.5,
+          21
+        ],
+        "CURVE_CC": [
+          5,
+          25
+        ],
+        "CURVE_TC": [
+          0.5,
+          7.5
+        ],
+        "READ_VOUT": [
+          0,
+          21
+        ],
+        "READ_IOUT": [
+          0,
+          30
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 14.4,
+        "CURVE_FV": 13.8,
+        "CURVE_CC": 25,
+        "CURVE_TC": 2.5
+      },
+      "dipPresets": {
+        "cc": 25,
+        "curves": {
+          "gel": {
+            "boost": 14,
+            "float": 13.6
+          },
+          "flooded": {
+            "boost": 14.2,
+            "float": 13.4
+          },
+          "agm_lifepo4": {
+            "boost": 14.6,
+            "float": 14
+          },
+          "programmable": {
+            "boost": 14.4,
+            "float": 13.8
+          }
+        }
+      }
+    },
+    "NPB-450-24": {
+      "series": "NPB-450",
+      "voltageClass": 24,
+      "ranges": {
+        "VOUT_SET": [
+          21,
+          42
+        ],
+        "IOUT_SET": [
+          2.7,
+          13.5
+        ],
+        "CURVE_CV": [
+          21,
+          42
+        ],
+        "CURVE_FV": [
+          21,
+          42
+        ],
+        "CURVE_CC": [
+          2.7,
+          13.5
+        ],
+        "CURVE_TC": [
+          0.27,
+          4.05
+        ],
+        "READ_VOUT": [
+          0,
+          42
+        ],
+        "READ_IOUT": [
+          0,
+          16
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 28.8,
+        "CURVE_FV": 27.6,
+        "CURVE_CC": 13.5,
+        "CURVE_TC": 1.35
+      },
+      "dipPresets": {
+        "cc": 13.5,
+        "curves": {
+          "gel": {
+            "boost": 28,
+            "float": 27.2
+          },
+          "flooded": {
+            "boost": 28.4,
+            "float": 26.8
+          },
+          "agm_lifepo4": {
+            "boost": 29.2,
+            "float": 28
+          },
+          "programmable": {
+            "boost": 28.8,
+            "float": 27.6
+          }
+        }
+      }
+    },
+    "NPB-450-48": {
+      "series": "NPB-450",
+      "voltageClass": 48,
+      "ranges": {
+        "VOUT_SET": [
+          42,
+          80
+        ],
+        "IOUT_SET": [
+          1.36,
+          6.8
+        ],
+        "CURVE_CV": [
+          42,
+          80
+        ],
+        "CURVE_FV": [
+          42,
+          80
+        ],
+        "CURVE_CC": [
+          1.36,
+          6.8
+        ],
+        "CURVE_TC": [
+          0.14,
+          2.04
+        ],
+        "READ_VOUT": [
+          0,
+          80
+        ],
+        "READ_IOUT": [
+          0,
+          8
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 57.6,
+        "CURVE_FV": 55.2,
+        "CURVE_CC": 6.8,
+        "CURVE_TC": 0.68
+      },
+      "dipPresets": {
+        "cc": 6.8,
+        "curves": {
+          "gel": {
+            "boost": 56,
+            "float": 54.4
+          },
+          "flooded": {
+            "boost": 56.8,
+            "float": 53.6
+          },
+          "agm_lifepo4": {
+            "boost": 58.4,
+            "float": 56
+          },
+          "programmable": {
+            "boost": 57.6,
+            "float": 55.2
+          }
+        }
+      }
+    },
+    "NPB-450-72": {
+      "series": "NPB-450",
+      "voltageClass": 72,
+      "ranges": {
+        "VOUT_SET": [
+          54,
+          100
+        ],
+        "IOUT_SET": [
+          1.1,
+          5.5
+        ],
+        "CURVE_CV": [
+          54,
+          100
+        ],
+        "CURVE_FV": [
+          54,
+          100
+        ],
+        "CURVE_CC": [
+          1.1,
+          5.5
+        ],
+        "CURVE_TC": [
+          0.11,
+          1.65
+        ],
+        "READ_VOUT": [
+          0,
+          100
+        ],
+        "READ_IOUT": [
+          0,
+          5.5
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 72,
+        "CURVE_FV": 69,
+        "CURVE_CC": 5.5,
+        "CURVE_TC": 0.55
+      },
+      "dipPresets": {
+        "cc": 5.5,
+        "curves": {
+          "gel": {
+            "boost": 70,
+            "float": 68
+          },
+          "flooded": {
+            "boost": 71,
+            "float": 67
+          },
+          "agm_lifepo4": {
+            "boost": 73,
+            "float": 70
+          },
+          "programmable": {
+            "boost": 72,
+            "float": 69
+          }
+        }
+      }
+    },
+    "NPB-750-12": {
+      "series": "NPB-750",
+      "voltageClass": 12,
+      "ranges": {
+        "VOUT_SET": [
+          10.5,
+          21
+        ],
+        "IOUT_SET": [
+          8.6,
+          43
+        ],
+        "CURVE_CV": [
+          10.5,
+          21
+        ],
+        "CURVE_FV": [
+          10.5,
+          21
+        ],
+        "CURVE_CC": [
+          8.6,
+          43
+        ],
+        "CURVE_TC": [
+          0.86,
+          12.9
+        ],
+        "READ_VOUT": [
+          0,
+          21
+        ],
+        "READ_IOUT": [
+          0,
+          52
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 14.4,
+        "CURVE_FV": 13.8,
+        "CURVE_CC": 43,
+        "CURVE_TC": 4.3
+      },
+      "dipPresets": {
+        "cc": 43,
+        "curves": {
+          "gel": {
+            "boost": 14,
+            "float": 13.6
+          },
+          "flooded": {
+            "boost": 14.2,
+            "float": 13.4
+          },
+          "agm_lifepo4": {
+            "boost": 14.6,
+            "float": 14
+          },
+          "programmable": {
+            "boost": 14.4,
+            "float": 13.8
+          }
+        }
+      }
+    },
+    "NPB-750-24": {
+      "series": "NPB-750",
+      "voltageClass": 24,
+      "ranges": {
+        "VOUT_SET": [
+          21,
+          42
+        ],
+        "IOUT_SET": [
+          4.5,
+          22.5
+        ],
+        "CURVE_CV": [
+          21,
+          42
+        ],
+        "CURVE_FV": [
+          21,
+          42
+        ],
+        "CURVE_CC": [
+          4.5,
+          22.5
+        ],
+        "CURVE_TC": [
+          0.45,
+          6.75
+        ],
+        "READ_VOUT": [
+          0,
+          42
+        ],
+        "READ_IOUT": [
+          0,
+          27
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 28.8,
+        "CURVE_FV": 27.6,
+        "CURVE_CC": 22.5,
+        "CURVE_TC": 2.25
+      },
+      "dipPresets": {
+        "cc": 22.5,
+        "curves": {
+          "gel": {
+            "boost": 28,
+            "float": 27.2
+          },
+          "flooded": {
+            "boost": 28.4,
+            "float": 26.8
+          },
+          "agm_lifepo4": {
+            "boost": 29.2,
+            "float": 28
+          },
+          "programmable": {
+            "boost": 28.8,
+            "float": 27.6
+          }
+        }
+      }
+    },
+    "NPB-750-48": {
+      "series": "NPB-750",
+      "voltageClass": 48,
+      "ranges": {
+        "VOUT_SET": [
+          42,
+          80
+        ],
+        "IOUT_SET": [
+          2.26,
+          11.3
+        ],
+        "CURVE_CV": [
+          42,
+          80
+        ],
+        "CURVE_FV": [
+          42,
+          80
+        ],
+        "CURVE_CC": [
+          2.26,
+          11.3
+        ],
+        "CURVE_TC": [
+          0.23,
+          3.39
+        ],
+        "READ_VOUT": [
+          0,
+          80
+        ],
+        "READ_IOUT": [
+          0,
+          14
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 57.6,
+        "CURVE_FV": 55.2,
+        "CURVE_CC": 11.3,
+        "CURVE_TC": 1.13
+      },
+      "dipPresets": {
+        "cc": 11.3,
+        "curves": {
+          "gel": {
+            "boost": 56,
+            "float": 54.4
+          },
+          "flooded": {
+            "boost": 56.8,
+            "float": 53.6
+          },
+          "agm_lifepo4": {
+            "boost": 58.4,
+            "float": 56
+          },
+          "programmable": {
+            "boost": 57.6,
+            "float": 55.2
+          }
+        }
+      }
+    },
+    "NPB-1200-12": {
+      "series": "NPB-1200",
+      "voltageClass": 12,
+      "ranges": {
+        "VOUT_SET": [
+          10.5,
+          21
+        ],
+        "IOUT_SET": [
+          14,
+          70
+        ],
+        "CURVE_CV": [
+          10.5,
+          21
+        ],
+        "CURVE_FV": [
+          10.5,
+          21
+        ],
+        "CURVE_CC": [
+          14,
+          70
+        ],
+        "CURVE_TC": [
+          1.4,
+          21
+        ],
+        "READ_VOUT": [
+          0,
+          21
+        ],
+        "READ_IOUT": [
+          0,
+          84
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 14.4,
+        "CURVE_FV": 13.8,
+        "CURVE_CC": 70,
+        "CURVE_TC": 7
+      },
+      "dipPresets": {
+        "cc": 70,
+        "curves": {
+          "gel": {
+            "boost": 14,
+            "float": 13.6
+          },
+          "flooded": {
+            "boost": 14.2,
+            "float": 13.4
+          },
+          "agm_lifepo4": {
+            "boost": 14.6,
+            "float": 14
+          },
+          "programmable": {
+            "boost": 14.4,
+            "float": 13.8
+          }
+        }
+      }
+    },
+    "NPB-1200-24": {
+      "series": "NPB-1200",
+      "voltageClass": 24,
+      "ranges": {
+        "VOUT_SET": [
+          21,
+          42
+        ],
+        "IOUT_SET": [
+          7.2,
+          36
+        ],
+        "CURVE_CV": [
+          21,
+          42
+        ],
+        "CURVE_FV": [
+          21,
+          42
+        ],
+        "CURVE_CC": [
+          7.2,
+          36
+        ],
+        "CURVE_TC": [
+          0.72,
+          10.8
+        ],
+        "READ_VOUT": [
+          0,
+          42
+        ],
+        "READ_IOUT": [
+          0,
+          43
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 28.8,
+        "CURVE_FV": 27.6,
+        "CURVE_CC": 36,
+        "CURVE_TC": 3.6
+      },
+      "dipPresets": {
+        "cc": 36,
+        "curves": {
+          "gel": {
+            "boost": 28,
+            "float": 27.2
+          },
+          "flooded": {
+            "boost": 28.4,
+            "float": 26.8
+          },
+          "agm_lifepo4": {
+            "boost": 29.2,
+            "float": 28
+          },
+          "programmable": {
+            "boost": 28.8,
+            "float": 27.6
+          }
+        }
+      }
+    },
+    "NPB-1200-48": {
+      "series": "NPB-1200",
+      "voltageClass": 48,
+      "ranges": {
+        "VOUT_SET": [
+          42,
+          80
+        ],
+        "IOUT_SET": [
+          3.6,
+          18
+        ],
+        "CURVE_CV": [
+          42,
+          80
+        ],
+        "CURVE_FV": [
+          42,
+          80
+        ],
+        "CURVE_CC": [
+          3.6,
+          18
+        ],
+        "CURVE_TC": [
+          0.36,
+          5.4
+        ],
+        "READ_VOUT": [
+          0,
+          80
+        ],
+        "READ_IOUT": [
+          0,
+          22
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 57.6,
+        "CURVE_FV": 55.2,
+        "CURVE_CC": 18,
+        "CURVE_TC": 1.8
+      },
+      "dipPresets": {
+        "cc": 18,
+        "curves": {
+          "gel": {
+            "boost": 56,
+            "float": 54.4
+          },
+          "flooded": {
+            "boost": 56.8,
+            "float": 53.6
+          },
+          "agm_lifepo4": {
+            "boost": 58.4,
+            "float": 56
+          },
+          "programmable": {
+            "boost": 57.6,
+            "float": 55.2
+          }
+        }
+      }
+    },
+    "NPB-1700-12": {
+      "series": "NPB-1700",
+      "voltageClass": 12,
+      "ranges": {
+        "VOUT_SET": [
+          10.5,
+          21
+        ],
+        "IOUT_SET": [
+          17,
+          85
+        ],
+        "CURVE_CV": [
+          10.5,
+          21
+        ],
+        "CURVE_FV": [
+          10.5,
+          21
+        ],
+        "CURVE_CC": [
+          17,
+          85
+        ],
+        "CURVE_TC": [
+          1.7,
+          25.5
+        ],
+        "READ_VOUT": [
+          0,
+          21
+        ],
+        "READ_IOUT": [
+          0,
+          102
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 14.4,
+        "CURVE_FV": 13.8,
+        "CURVE_CC": 85,
+        "CURVE_TC": 8.5
+      },
+      "dipPresets": {
+        "cc": 85,
+        "curves": {
+          "gel": {
+            "boost": 14,
+            "float": 13.6
+          },
+          "flooded": {
+            "boost": 14.2,
+            "float": 13.4
+          },
+          "agm_lifepo4": {
+            "boost": 14.6,
+            "float": 14
+          },
+          "programmable": {
+            "boost": 14.4,
+            "float": 13.8
+          }
+        }
+      }
+    },
+    "NPB-1700-24": {
+      "series": "NPB-1700",
+      "voltageClass": 24,
+      "ranges": {
+        "VOUT_SET": [
+          21,
+          42
+        ],
+        "IOUT_SET": [
+          10,
+          50
+        ],
+        "CURVE_CV": [
+          21,
+          42
+        ],
+        "CURVE_FV": [
+          21,
+          42
+        ],
+        "CURVE_CC": [
+          10,
+          50
+        ],
+        "CURVE_TC": [
+          1,
+          15
+        ],
+        "READ_VOUT": [
+          0,
+          42
+        ],
+        "READ_IOUT": [
+          0,
+          60
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 28.8,
+        "CURVE_FV": 27.6,
+        "CURVE_CC": 50,
+        "CURVE_TC": 5
+      },
+      "dipPresets": {
+        "cc": 50,
+        "curves": {
+          "gel": {
+            "boost": 28,
+            "float": 27.2
+          },
+          "flooded": {
+            "boost": 28.4,
+            "float": 26.8
+          },
+          "agm_lifepo4": {
+            "boost": 29.2,
+            "float": 28
+          },
+          "programmable": {
+            "boost": 28.8,
+            "float": 27.6
+          }
+        }
+      }
+    },
+    "NPB-1700-48": {
+      "series": "NPB-1700",
+      "voltageClass": 48,
+      "ranges": {
+        "VOUT_SET": [
+          42,
+          80
+        ],
+        "IOUT_SET": [
+          5,
+          25
+        ],
+        "CURVE_CV": [
+          42,
+          80
+        ],
+        "CURVE_FV": [
+          42,
+          80
+        ],
+        "CURVE_CC": [
+          5,
+          25
+        ],
+        "CURVE_TC": [
+          0.5,
+          7.5
+        ],
+        "READ_VOUT": [
+          0,
+          80
+        ],
+        "READ_IOUT": [
+          0,
+          30
+        ]
+      },
+      "defaults": {
+        "CURVE_CV": 57.6,
+        "CURVE_FV": 55.2,
+        "CURVE_CC": 25,
+        "CURVE_TC": 2.5
+      },
+      "dipPresets": {
+        "cc": 25,
+        "curves": {
+          "gel": {
+            "boost": 56,
+            "float": 54.4
+          },
+          "flooded": {
+            "boost": 56.8,
+            "float": 53.6
+          },
+          "agm_lifepo4": {
+            "boost": 58.4,
+            "float": 56
+          },
+          "programmable": {
+            "boost": 57.6,
+            "float": 55.2
+          }
+        }
+      }
+    }
+  }
+}

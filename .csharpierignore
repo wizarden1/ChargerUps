@@ -1,0 +1,2 @@
+# XAML keeps its hand layout: CSharpier's XML formatter cannot tell which XAML whitespace is text
+**/*.xaml
