@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    # The program and the PowerShell module are released apart, each by a tag of its own
+    tags: ['v*', 'module-v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  # A release that has begun runs to its end
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    # WPF and the COM ports need Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # GitVersion counts from the last tag, which may be any number of commits back
+          fetch-depth: 0
+          # The token can write: packages and tests that run below must not find it in the git config
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Count the versions
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          # A tag is checked out on no branch, and there GitVersion is wrong once main has moved past the tag
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { git checkout -B main }
+          dotnet tool restore
+          $app = ./tools/version.ps1 app
+          $module = ./tools/version.ps1 module
+          # GitVersion does not see a tag on a commit that changes nothing shipped
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -notin "v$app", "module-v$module") {
+            throw "The tag is $env:GITHUB_REF_NAME, by GitVersion it is v$app or module-v$module. tools/version.ps1 -Tag gives the right command"
+          }
+          "APP_VERSION=$app", "MODULE_VERSION=$module" >> $env:GITHUB_ENV
+          "| | Version |", "|---|---|", "| Program | $app |", "| PowerShell module | $module |", "" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Build
+        run: dotnet build src/ChargerUps.slnx -c Release
+
+      - name: Test
+        run: dotnet test --solution src/ChargerUps.slnx -c Release --no-build
+
+      - name: Publish
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet publish src/ChargerUps.Gui -p:PublishProfile=App -p:Version=$env:APP_VERSION -o out/app
+          dotnet publish src/ChargerUps.PowerShell -c Release -p:Version=$env:MODULE_VERSION -o out/ChargerUps
+          ./tools/stamp-module.ps1 out/ChargerUps/ChargerUps.psd1 $env:MODULE_VERSION
+
+      - name: Pack
+        run: |
+          New-Item -ItemType Directory pack | Out-Null
+          Compress-Archive out/app/* "pack/ChargerUps-$env:APP_VERSION-win-x64.zip"
+          # The folder itself goes in: unpacked into a module path, it is found by its name
+          Compress-Archive out/ChargerUps "pack/ChargerUps-PowerShell-$env:MODULE_VERSION.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pack
+          path: pack
+          if-no-files-found: error
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL: "[What it needs and how to install it](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/README.md#download)"
+        run: |
+          $zip, $latest = if ($env:GITHUB_REF_NAME -like 'module-*') {
+            "pack/ChargerUps-PowerShell-$env:MODULE_VERSION.zip", 'false'
+          } else {
+            "pack/ChargerUps-$env:APP_VERSION-win-x64.zip", 'true'
+          }
+          gh release create $env:GITHUB_REF_NAME $zip --verify-tag --latest=$latest --notes $env:INSTALL --notes-from-tag >> $env:GITHUB_STEP_SUMMARY

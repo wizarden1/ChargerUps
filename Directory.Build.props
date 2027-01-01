@@ -7,8 +7,12 @@
     <LangVersion>latest</LangVersion>
     <!-- What file properties and Task Manager show for every assembly of the program -->
     <Product>Charger &amp; UPS Configurator</Product>
+    <!-- The publish scripts give the real one, from the git tags (tools\version.ps1); any other build is nobody's release -->
+    <Version>0.0.0-local</Version>
     <Copyright>Copyright (c) 2026 Dennis Ananyin</Copyright>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- NuGet's audit speaks of packages, not of this code: an advisory out today must not stop a build that passed yesterday -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
     <!-- Microsoft's recommended rules, not only the default few; exceptions are in .editorconfig, each with its reason -->
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <!-- Style rules from .editorconfig (braces, unused usings) fail the build too, not only the editor -->

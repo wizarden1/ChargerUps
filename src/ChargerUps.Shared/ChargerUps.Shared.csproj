@@ -8,6 +8,12 @@
       CopyToOutputDirectory="PreserveNewest"
       CopyToPublishDirectory="PreserveNewest"
     />
+    <!-- Whoever gets a published copy gets the licenses with it -->
+    <Content
+      Include="$(MSBuildThisFileDirectory)..\..\LICENSE;$(MSBuildThisFileDirectory)..\..\THIRD-PARTY-NOTICES.md"
+      Link="%(Filename)%(Extension)"
+      CopyToPublishDirectory="PreserveNewest"
+    />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ChargerUps.Shared.Tests" />

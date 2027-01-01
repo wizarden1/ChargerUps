@@ -9,12 +9,13 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="ScottPlot.WPF" Version="5.1.59" />
-    <!-- The version ScottPlot.WPF itself depends on; move it together with ScottPlot -->
+    <!-- The version ScottPlot.WPF itself depends on; move both together with ScottPlot -->
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="3.119.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Win32" Version="3.119.0" />
     <!-- The module ships none of it, pwsh brings its own: the latest 7.6 patch, whose dependencies carry the security fixes -->
-    <PackageVersion Include="System.Management.Automation" Version="7.6.10" />
+    <PackageVersion Include="System.Management.Automation" Version="7.6.11" />
     <!-- pwsh hosted inside the module's tests -->
-    <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.6.10" />
+    <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.6.11" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <!-- Same version as the csharpier tool in .config/dotnet-tools.json: the build checks what the tool formats -->
     <PackageVersion Include="CSharpier.MsBuild" Version="1.4.0" />
