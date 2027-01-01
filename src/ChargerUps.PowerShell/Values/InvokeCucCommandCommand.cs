@@ -1,5 +1,6 @@
 using System.Management.Automation;
 using ChargerUps.Core.Plan;
+using ChargerUps.PowerShell.Completion;
 using ChargerUps.PowerShell.Devices;
 using ChargerUps.Shared.Catalog;
 using ChargerUps.Shared.Errors;
@@ -16,9 +17,11 @@ namespace ChargerUps.PowerShell.Values;
 public sealed class InvokeCucCommandCommand : DeviceCmdlet
 {
     [Parameter(Mandatory = true, Position = 0)]
+    [CompleteNames(NameSet.Commands)]
     public string Name { get; set; } = "";
 
     [Parameter(Mandatory = true, Position = 1)]
+    [ArgumentCompleter(typeof(ValueCompleter))]
     public object Value { get; set; } = "";
 
     protected override void Process()

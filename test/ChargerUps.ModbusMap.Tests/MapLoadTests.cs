@@ -117,6 +117,13 @@ public sealed class MapLoadTests : IDisposable
     }
 
     [Fact]
+    public void Every_bus_of_the_map_needs_its_addresses()
+    {
+        var message = Problems(Edited(m => m["transport"]!["can"]!.AsObject().Remove("address")));
+        Assert.Contains("transport.can.address", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_rule_that_names_no_register_is_not_silently_dropped()
     {
         var message = Problems(Edited(m => m["rules"]![0]!["right"] = "CURVE_CW"));

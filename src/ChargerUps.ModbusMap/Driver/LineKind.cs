@@ -1,6 +1,6 @@
 namespace ChargerUps.ModbusMap.Driver;
 
-/// <summary>What carries the requests; <see cref="MapDevice.LineKinds"/> says which kinds this driver opens.</summary>
+/// <summary>A real unit behind a COM port, or a simulated one. The bus is another matter: see <see cref="LineAddress"/>.</summary>
 public enum LineKind
 {
     Serial,

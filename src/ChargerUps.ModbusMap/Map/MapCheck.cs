@@ -40,14 +40,19 @@ internal static class MapCheck
         ];
     }
 
-    // Modbus when the map describes it, else CAN: the addresses are checked on the line the map is spoken over
-    private static IEnumerable<string> Transport(MapFile map) =>
-        map.Transport switch
+    private static IEnumerable<string> Transport(MapFile map)
+    {
+        var (modbus, can) = (map.Transport.Modbus, map.Transport.Can);
+        if (modbus is null && can is null)
         {
-            { Modbus: { } modbus } => [.. Addresses(modbus.SlaveId, "transport.modbus.slaveId"), .. Line(modbus)],
-            { Can: { } can } => Addresses(can.Address, "transport.can.address"),
-            _ => ["transport needs modbus or can"],
-        };
+            return ["transport needs modbus or can"];
+        }
+        return
+        [
+            .. modbus is null ? [] : Addresses(modbus.SlaveId, "transport.modbus.slaveId").Concat(Line(modbus)),
+            .. can is null ? [] : Addresses(can.Address, "transport.can.address"),
+        ];
+    }
 
     private static IEnumerable<string> Addresses(MapSlaveIds ids, string at)
     {

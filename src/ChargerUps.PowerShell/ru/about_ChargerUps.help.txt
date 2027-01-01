@@ -1,0 +1,77 @@
+РАЗДЕЛ
+    about_ChargerUps
+
+КРАТКОЕ ОПИСАНИЕ
+    Настраивает блоки MEAN WELL DRS и зарядники NPB по RS485 и CAN.
+
+ПОЛНОЕ ОПИСАНИЕ
+    Модуль делает из скриптов то же, что окно Charger & UPS Configurator, и с
+    теми же проверками: диапазоны модели, правила карты устройства, бэкап перед
+    записью профиля.
+
+  БЫСТРЫЙ СТАРТ
+    Без оборудования, на симуляторе:
+
+        Connect-CucDevice drs -Simulate DRS-480-48
+        Get-CucValue CURVE_*
+        Set-CucValue CURVE_CC 5 -WhatIf
+        Disconnect-CucDevice
+
+    С настоящим блоком укажи COM-порт:
+
+        Connect-CucDevice drs COM3
+        Connect-CucDevice npb COM5
+
+    NPB работает по CAN, и COM5 здесь — порт программатора SBP-001. DRS
+    работает по RS485, если это не исполнение с CAN:
+
+        Connect-CucDevice drs COM5 -Bus Can
+
+  ЧТО ПОДКЛЮЧЕНО
+    Connect-CucDevice возвращает блок, и остальные команды работают с ним по
+    умолчанию. Если блоков несколько, сохрани каждый в переменную и передавай
+    через -Device или по конвейеру.
+
+    Порт занят до Disconnect-CucDevice, поэтому в скрипте его место в блоке
+    finally. Зелёный светодиод SBP-001 значит, что программатор свободен.
+
+  ИМЕНА
+    Параметры называются как в мануале MEAN WELL: CURVE_CV, BAT_UVP_SET. Поле
+    регистра пишется через точку: CURVE_CONFIG.TCS. Имена и значения одинаковы
+    на всех языках, поэтому скрипт работает на любом компьютере.
+
+    Tab дополняет карты, COM-порты, модели, имена и значения. Имена и значения
+    берутся от подключённого блока, но сам блок Tab не опрашивает.
+
+  ЗАПИСЬ
+    Set-CucValue меняет настройки, Invoke-CucCommand выполняет команды вроде
+    OPERATION, Import-CucProfile записывает профиль целиком. Все три сначала
+    спрашивают.
+
+        -WhatIf             показывает изменения и ничего не пишет
+        -Confirm:$false     не спрашивает; нужен скрипту, который идёт без людей
+        -Force              пишет, не глядя на диапазоны и правила карты
+
+    Бэкап делает только Import-CucProfile. Перед первым Set-CucValue сделай его
+    сам:
+
+        Export-CucProfile before.json
+
+    а вернуться можно так:
+
+        Import-CucProfile before.json
+
+  ОШИБКИ
+    Идентификатор ошибки одинаков на всех языках, текст — нет. Сравнивай
+    идентификатор:
+
+        try { Connect-CucDevice drs COM3 -ErrorAction Stop }
+        catch {
+            if ($_.FullyQualifiedErrorId -like 'map.not-found,*') { ... }
+        }
+
+СМ. ТАКЖЕ
+    Get-CucMap
+    Connect-CucDevice
+    Set-CucValue
+    Import-CucProfile

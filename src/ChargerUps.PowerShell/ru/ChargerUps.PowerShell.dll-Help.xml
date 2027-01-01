@@ -1,0 +1,2090 @@
+<?xml version="1.0" encoding="utf-8"?>
+<helpItems
+  xmlns:maml="http://schemas.microsoft.com/maml/2004/10"
+  xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10"
+  xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10"
+  schema="maml"
+  xmlns="http://msh"
+>
+  <command:command>
+    <command:details>
+      <command:name>Connect-CucDevice</command:name>
+      <maml:description>
+        <maml:para>Подключает блок через COM-порт или симулятор.</maml:para>
+      </maml:description>
+      <command:verb>Connect</command:verb>
+      <command:noun>CucDevice</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>Карта перечисляет шины, которые бывают у её блоков: для drs это RS485 с Modbus RTU и CAN, для npb — только CAN. Берётся первая, если -Bus не указывает другую. RS485 работает через любой адаптер USB-RS485, CAN — через программатор SBP-001. Без -Address опрашиваются адреса из карты, и берётся единственный ответивший блок.
+
+Остальные команды работают с этим блоком, пока не подключён другой. Закончив, отключи его, в скрипте — в блоке finally: до этого порт занят, а SBP-001 остаётся в режиме CAN.
+
+Пока кабель SBP-001 вставлен в NPB, выход зарядника выключен.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Connect-CucDevice</maml:name>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Map</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="1"
+          aliases="none"
+        >
+          <maml:name>Port</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Address</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >int</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Int32</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Bus</maml:name>
+          <maml:description />
+          <command:parameterValueGroup>
+            <command:parameterValue required="false" variableLength="false"
+              >Modbus</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false"
+              >Can</command:parameterValue>
+          </command:parameterValueGroup>
+          <command:parameterValue required="true" variableLength="false"
+            >MapBus</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.ModbusMap.Schema.MapBus</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+      <command:syntaxItem>
+        <maml:name>Connect-CucDevice</maml:name>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Map</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Simulate</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Address</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >int</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Int32</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Bus</maml:name>
+          <maml:description />
+          <command:parameterValueGroup>
+            <command:parameterValue required="false" variableLength="false"
+              >Modbus</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false"
+              >Can</command:parameterValue>
+          </command:parameterValueGroup>
+          <command:parameterValue required="true" variableLength="false"
+            >MapBus</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.ModbusMap.Schema.MapBus</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Address</maml:name>
+        <maml:description>
+          <maml:para>Адрес блока на шине, 0x83 или 131. Нужен, если отвечает больше одного блока.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.Int32</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Int32</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Bus</maml:name>
+        <maml:description>
+          <maml:para>Шина, на которой блок: Modbus или Can. Нужен, если блок не на первой шине своей карты, например DRS в исполнении с CAN. Шины каждой карты показывает Get-CucMap.</maml:para>
+        </maml:description>
+        <command:parameterValueGroup>
+          <command:parameterValue required="false" variableLength="false"
+            >Modbus</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false"
+            >Can</command:parameterValue>
+        </command:parameterValueGroup>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.ModbusMap.Schema.MapBus</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.ModbusMap.Schema.MapBus</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Map</maml:name>
+        <maml:description>
+          <maml:para>Имя карты, drs или npb, либо путь к файлу *.map.json. Список показывает Get-CucMap.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="1"
+        aliases="none"
+      >
+        <maml:name>Port</maml:name>
+        <maml:description>
+          <maml:para>COM-порт адаптера USB-RS485 или SBP-001.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Simulate</maml:name>
+        <maml:description>
+          <maml:para>Модель, которую изобразить вместо подключения к порту. Значения читаются и пишутся, как у настоящего блока.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes />
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок: Model, Map, Connection, Address, Line и Connected. Сохрани его в переменную, если работаешь с несколькими блоками сразу.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: DRS на порту COM3 ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Connect-CucDevice drs COM3</dev:code>
+        <dev:remarks>
+          <maml:para>Адрес находится опросом.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--------- Пример 2: Без оборудования ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Connect-CucDevice drs -Simulate DRS-480-48</dev:code>
+        <dev:remarks>
+          <maml:para>Здесь безопасно проверить скрипт до настоящего блока.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--------- Пример 3: DRS в исполнении с CAN ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Connect-CucDevice drs COM5 -Bus Can</dev:code>
+        <dev:remarks>
+          <maml:para>COM5 — порт SBP-001.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--------- Пример 4: В скрипте ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>try {
+    Connect-CucDevice npb COM5 | Out-Null
+    Get-CucValue CURVE_*
+}
+finally {
+    Disconnect-CucDevice
+}</dev:code>
+        <dev:remarks>
+          <maml:para>Порт освободится, даже если чтение не удалось.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Disconnect-CucDevice</command:name>
+      <maml:description>
+        <maml:para>Закрывает линию к блоку и освобождает порт.</maml:para>
+      </maml:description>
+      <command:verb>Disconnect</command:verb>
+      <command:noun>CucDevice</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>SBP-001 возвращается в UART, его светодиод становится зелёным: программатор свободен.
+
+Если ничего не подключено, команда ничего не делает, поэтому подходит для блока finally. Remove-Module и конец сеанса тоже отключают все блоки.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Disconnect-CucDevice</maml:name>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues />
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Последний подключённый блок ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Disconnect-CucDevice</dev:code>
+        <dev:remarks>
+          <maml:para>Блоком по умолчанию снова станет подключённый перед ним.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Export-CucProfile</command:name>
+      <maml:description>
+        <maml:para>Сохраняет все настройки блока в файл профиля.</maml:para>
+      </maml:description>
+      <command:verb>Export</command:verb>
+      <command:noun>CucProfile</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>В файле настройки и паспорт блока, как в бэкапе программы. Его открывает программа, а Import-CucProfile записывает обратно. Файл, который уже есть, заменяется.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Export-CucProfile</maml:name>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Path</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>ProfileName</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>WhatIf</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Confirm</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="cf"
+      >
+        <maml:name>Confirm</maml:name>
+        <maml:description>
+          <maml:para>Спрашивает перед действием. С -Confirm:$false не спрашивает.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Path</maml:name>
+        <maml:description>
+          <maml:para>Файл для записи. Относительный путь считается от текущей папки.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>ProfileName</maml:name>
+        <maml:description>
+          <maml:para>Имя внутри файла. Без параметра — модель и время.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="wi"
+      >
+        <maml:name>WhatIf</maml:name>
+        <maml:description>
+          <maml:para>Показывает, что произошло бы. Ничего не пишется.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues />
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Бэкап с датой ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Export-CucProfile "drs-$(Get-Date -Format yyyyMMdd).json"</dev:code>
+        <dev:remarks>
+          <maml:para>Стоит сделать перед первым Set-CucValue.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Get-CucDeviceInfo</command:name>
+      <maml:description>
+        <maml:para>Читает паспорт блока: производитель, модель, серийный номер, прошивка.</maml:para>
+      </maml:description>
+      <command:verb>Get</command:verb>
+      <command:noun>CucDeviceInfo</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>Возвращает один объект: модель и адрес, затем все параметры паспорта под именами из карты.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Get-CucDeviceInfo</maml:name>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>System.Management.Automation.PSObject</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Паспорт. Набор свойств зависит от карты.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Серийный номер ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>(Get-CucDeviceInfo).MFR_SERIAL</dev:code>
+        <dev:remarks>
+          <maml:para>Остальные свойства читаются так же.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Get-CucMap</command:name>
+      <maml:description>
+        <maml:para>Показывает карты устройств и модели в каждой из них.</maml:para>
+      </maml:description>
+      <command:verb>Get</command:verb>
+      <command:noun>CucMap</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>Карта описывает один вид блоков: регистры, диапазоны, правила и модели. Имя карты нужно для Connect-CucDevice.
+
+Карты — это файлы *.map.json в папке data\maps модуля. Своя карта, положенная туда, тоже появится в списке.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Get-CucMap</maml:name>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Name</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string[]</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="true"
+        pipelineInput="true (ByValue, ByPropertyName)"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Name</maml:name>
+        <maml:description>
+          <maml:para>Имена карт, можно с масками. Без параметра — все карты.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>System.String[]</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Имена карт.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>ChargerUps.ModbusMap.Map.MapInfo</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Объект на карту: Name, Family, Buses, Models, Languages и Path.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: В какой карте есть модель ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Get-CucMap | Where-Object Models -contains 'NPB-1700-48'</dev:code>
+        <dev:remarks>
+          <maml:para>Name — то, что принимает Connect-CucDevice.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Get-CucSample</command:name>
+      <maml:description>
+        <maml:para>Снимает текущие показания, один раз или с интервалом.</maml:para>
+      </maml:description>
+      <command:verb>Get</command:verb>
+      <command:noun>CucSample</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>Работает как Get-Counter: объект на замер, в нём время и свойство на каждое показание. Без -Name — показания, которые советует карта. Регистр флагов приходит списком поднятых флагов через запятую.
+
+Любая ошибка, в том числе потеря связи, останавливает замеры.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Get-CucSample</maml:name>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Name</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string[]</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>SampleInterval</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >double</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Double</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>MaxSamples</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >long</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Int64</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+      <command:syntaxItem>
+        <maml:name>Get-CucSample</maml:name>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Name</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string[]</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Continuous</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>SampleInterval</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >double</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Double</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Continuous</maml:name>
+        <maml:description>
+          <maml:para>Снимает замеры до Ctrl+C.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>MaxSamples</maml:name>
+        <maml:description>
+          <maml:para>Сколько замеров снять, по умолчанию 1.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.Int64</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Int64</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="true"
+        pipelineInput="false"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Name</maml:name>
+        <maml:description>
+          <maml:para>Показания или регистры флагов, можно с масками. Tab предлагает имена подключённого блока.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>SampleInterval</maml:name>
+        <maml:description>
+          <maml:para>Секунды от начала одного замера до начала следующего, по умолчанию 1. Если чтение идёт дольше, следующий замер начинается сразу.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.Double</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Double</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>System.Management.Automation.PSObject</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Объект на замер: Time, затем свойство на каждое показание.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Что с блоком сейчас ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Get-CucSample</dev:code>
+        <dev:remarks>
+          <maml:para>Один замер того, что советует карта.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--------- Пример 2: Час работы батареи в файл ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Get-CucSample READ_VBAT, READ_IBAT -SampleInterval 5 -MaxSamples 720 | Export-Csv battery.csv</dev:code>
+        <dev:remarks>
+          <maml:para>Строка каждые пять секунд. Строки пишутся по мере замеров, поэтому файл годен, даже если остановить раньше.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Get-CucValue</command:name>
+      <maml:description>
+        <maml:para>Читает настройки и другие параметры блока.</maml:para>
+      </maml:description>
+      <command:verb>Get</command:verb>
+      <command:noun>CucValue</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>Без -Name — все настройки. С -Name — параметры любого вида: настройки, команды, текущие показания, паспорт.
+
+Число приходит числом, поэтому вывод можно сравнивать, сортировать и выгружать. Имя, которого у блока нет, даёт отдельную ошибку, остальное читается.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Get-CucValue</maml:name>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Name</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string[]</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="true"
+        pipelineInput="false"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Name</maml:name>
+        <maml:description>
+          <maml:para>Имена параметров, можно с масками. Tab предлагает имена подключённого блока.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Values.CucValue</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Объект на параметр: Name и Value.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Кривая заряда ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Get-CucValue CURVE_*</dev:code>
+        <dev:remarks>
+          <maml:para>Всё, что блок хранит о кривой заряда.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--------- Пример 2: Одно число ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>(Get-CucValue CURVE_CV).Value</dev:code>
+        <dev:remarks>
+          <maml:para>Напряжение заряда числом, его можно сразу сравнивать.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Import-CucProfile</command:name>
+      <maml:description>
+        <maml:para>Записывает профиль в блок, сначала сделав бэкап.</maml:para>
+      </maml:description>
+      <command:verb>Import</command:verb>
+      <command:noun>CucProfile</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>Профиль проверяется по диапазонам модели и правилам карты, настройки блока сохраняются в бэкап, отличия записываются и читаются обратно. Меняются только параметры из файла.
+
+Перед записью команда спрашивает. -WhatIf только показывает изменения, -Confirm:$false отвечает «да» за скрипт.
+
+Файл из папки бэкапов — это откат: он записывается без нового бэкапа.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Import-CucProfile</maml:name>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Path</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Name</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string[]</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String[]</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Force</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>NoBackup</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>BackupPath</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>WhatIf</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Confirm</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>BackupPath</maml:name>
+        <maml:description>
+          <maml:para>Папка для бэкапа, по умолчанию Documents\ChargerUps\backups.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="cf"
+      >
+        <maml:name>Confirm</maml:name>
+        <maml:description>
+          <maml:para>Спрашивает перед действием. С -Confirm:$false не спрашивает.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Force</maml:name>
+        <maml:description>
+          <maml:para>Пишет, не глядя на диапазоны и правила карты, и продолжает после неудачной записи.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Name</maml:name>
+        <maml:description>
+          <maml:para>Только эти параметры профиля. Остальные останутся в блоке как есть.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String[]</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String[]</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>NoBackup</maml:name>
+        <maml:description>
+          <maml:para>Пишет без бэкапа.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Path</maml:name>
+        <maml:description>
+          <maml:para>Файл профиля. Относительный путь считается от текущей папки.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="wi"
+      >
+        <maml:name>WhatIf</maml:name>
+        <maml:description>
+          <maml:para>Показывает, что произошло бы. Ничего не пишется.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Values.CucWrite</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Объект на параметр: Name, Before, After, Status и Message.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Что изменит профиль ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Import-CucProfile lto-20s.json -WhatIf</dev:code>
+        <dev:remarks>
+          <maml:para>Показывает все отличия, ничего не пишет.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--------- Пример 2: Только напряжения заряда ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Import-CucProfile lto-20s.json -Name CURVE_CV, CURVE_FV</dev:code>
+        <dev:remarks>
+          <maml:para>Остальные значения профиля не пишутся.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Invoke-CucCommand</command:name>
+      <maml:description>
+        <maml:para>Выполняет команду блока, например выключает его выход.</maml:para>
+      </maml:description>
+      <command:verb>Invoke</command:verb>
+      <command:noun>CucCommand</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>Команда действует сразу и не считается настройкой: ни один профиль её не хранит. Диапазон модели проверяется, и перед выполнением команда спрашивает, как и Set-CucValue.
+
+OPERATION off обесточит всё, что питает блок.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Invoke-CucCommand</maml:name>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Name</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="1"
+          aliases="none"
+        >
+          <maml:name>Value</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >Object</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Object</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>WhatIf</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Confirm</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="cf"
+      >
+        <maml:name>Confirm</maml:name>
+        <maml:description>
+          <maml:para>Спрашивает перед действием. С -Confirm:$false не спрашивает.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Name</maml:name>
+        <maml:description>
+          <maml:para>Имя команды. Tab предлагает команды подключённого блока.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="1"
+        aliases="none"
+      >
+        <maml:name>Value</maml:name>
+        <maml:description>
+          <maml:para>Число или имя значения, например on или off.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.Object</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Object</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="wi"
+      >
+        <maml:name>WhatIf</maml:name>
+        <maml:description>
+          <maml:para>Показывает, что произошло бы. Ничего не пишется.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Values.CucWrite</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Объект на параметр: Name, Before, After, Status и Message.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Выключить выход ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Invoke-CucCommand OPERATION off</dev:code>
+        <dev:remarks>
+          <maml:para>Сначала спросит. Вернуть выход — Invoke-CucCommand OPERATION on.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command>
+    <command:details>
+      <command:name>Set-CucValue</command:name>
+      <maml:description>
+        <maml:para>Меняет настройки блока.</maml:para>
+      </maml:description>
+      <command:verb>Set</command:verb>
+      <command:noun>CucValue</command:noun>
+    </command:details>
+    <maml:description>
+      <maml:para>До записи каждое значение проверяется по диапазону модели и правилам карты, после записи читается обратно. Всё, что пришло по конвейеру, — одно изменение: правила видят значения вместе, поэтому напряжения заряда и подзаряда можно понизить разом.
+
+Перед записью команда спрашивает. -WhatIf только показывает изменения, -Confirm:$false отвечает «да» за скрипт.
+
+Бэкап не делается: сохрани его через Export-CucProfile. Команды вроде OPERATION выполняет Invoke-CucCommand.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Set-CucValue</maml:name>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="0"
+          aliases="none"
+        >
+          <maml:name>Name</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >string</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="true"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="1"
+          aliases="none"
+        >
+          <maml:name>Value</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >Object</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Object</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Force</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Device</maml:name>
+          <maml:description />
+          <command:parameterValue required="true" variableLength="false"
+            >CucDevice</command:parameterValue>
+          <dev:type>
+            <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>WhatIf</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+        <command:parameter
+          required="false"
+          variableLength="false"
+          globbing="false"
+          pipelineInput="false"
+          position="named"
+          aliases="none"
+        >
+          <maml:name>Confirm</maml:name>
+          <maml:description />
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          </dev:type>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="cf"
+      >
+        <maml:name>Confirm</maml:name>
+        <maml:description>
+          <maml:para>Спрашивает перед действием. С -Confirm:$false не спрашивает.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByValue)"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Device</maml:name>
+        <maml:description>
+          <maml:para>Блок, с которым работать: его возвращает Connect-CucDevice. Без параметра — последний подключённый в этом сеансе.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >ChargerUps.PowerShell.Devices.CucDevice</command:parameterValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="none"
+      >
+        <maml:name>Force</maml:name>
+        <maml:description>
+          <maml:para>Пишет, не глядя на диапазоны и правила карты. Их возражения выводятся предупреждениями.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByPropertyName)"
+        position="0"
+        aliases="none"
+      >
+        <maml:name>Name</maml:name>
+        <maml:description>
+          <maml:para>Имя настройки. Tab предлагает настройки подключённого блока.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="true"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="true (ByPropertyName)"
+        position="1"
+        aliases="none"
+      >
+        <maml:name>Value</maml:name>
+        <maml:description>
+          <maml:para>Число или имя значения, например on или 3stage. Число, заданное текстом, может быть с десятичным разделителем этого компьютера.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="true"
+          >System.Object</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Object</maml:name>
+        </dev:type>
+      </command:parameter>
+      <command:parameter
+        required="false"
+        variableLength="false"
+        globbing="false"
+        pipelineInput="false"
+        position="Named"
+        aliases="wi"
+      >
+        <maml:name>WhatIf</maml:name>
+        <maml:description>
+          <maml:para>Показывает, что произошло бы. Ничего не пишется.</maml:para>
+        </maml:description>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+        </dev:type>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Name, из свойства входного объекта.</maml:para>
+        </maml:description>
+      </command:inputType>
+      <command:inputType>
+        <dev:type>
+          <maml:name>System.Object</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Value, из свойства входного объекта.</maml:para>
+        </maml:description>
+      </command:inputType>
+      <command:inputType>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Devices.CucDevice</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Блок от Connect-CucDevice.</maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>ChargerUps.PowerShell.Values.CucWrite</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para>Объект на параметр: Name, Before, After, Status и Message.</maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para />
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>--------- Пример 1: Посмотреть изменение, не делая его ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Set-CucValue CURVE_CC 5 -WhatIf</dev:code>
+        <dev:remarks>
+          <maml:para>Показывает текущее и новое значение, ничего не пишет.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--------- Пример 2: Несколько настроек сразу ---------</maml:title>
+        <maml:introduction></maml:introduction>
+        <dev:code>Import-Csv curve.csv | Set-CucValue -Confirm:$false</dev:code>
+        <dev:remarks>
+          <maml:para>В файле столбцы Name и Value.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+</helpItems>

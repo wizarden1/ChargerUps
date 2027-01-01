@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Management.Automation;
 using ChargerUps.Core.Monitor;
+using ChargerUps.PowerShell.Completion;
 using ChargerUps.PowerShell.Devices;
 
 namespace ChargerUps.PowerShell.Values;
@@ -19,6 +20,7 @@ public sealed class GetCucSampleCommand : DeviceCmdlet
     /// <summary>Live values or flag registers, wildcards allowed.</summary>
     [Parameter(Position = 0)]
     [SupportsWildcards]
+    [CompleteNames(NameSet.Watched)]
     public string[]? Name { get; set; }
 
     /// <summary>Seconds from the start of one sample to the start of the next; a slower read simply follows at once.</summary>

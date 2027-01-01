@@ -12,38 +12,24 @@ namespace ChargerUps.Can;
 /// </summary>
 public sealed class CanLine : IDisposable, IAsyncDisposable
 {
-    // The SBP-001's own program gives each command it does not answer 250 ms
-    private static readonly TimeSpan SbpSettle = TimeSpan.FromMilliseconds(250);
-
     // A live NPB-1700 answered within 72 ms; a slower answer is asked for again, not lost
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromMilliseconds(200);
 
     private readonly Lock _gate = new();
     private readonly TimeSpan _timeout;
     private readonly TimeSpan _minInterval;
-    private readonly TimeSpan _settle;
     private readonly Stopwatch _sinceLast = new();
 
     // Null on a simulated line: nothing there to open again
-    private readonly Func<IBytePort>? _open;
+    private readonly Func<ICanBridge>? _open;
 
-    private IBytePort _port;
-    private SbpBridge _bridge;
+    private ICanBridge _bridge;
 
-    private CanLine(
-        IBytePort port,
-        SbpBridge bridge,
-        Func<IBytePort>? open,
-        TimeSpan settle,
-        TimeSpan timeout,
-        TimeSpan minInterval
-    )
+    private CanLine(string name, ICanBridge bridge, Func<ICanBridge>? open, TimeSpan timeout, TimeSpan minInterval)
     {
-        Name = port.Name;
-        _port = port;
+        Name = name;
         _bridge = bridge;
         _open = open;
-        _settle = settle;
         _timeout = timeout;
         _minInterval = minInterval;
     }
@@ -51,28 +37,37 @@ public sealed class CanLine : IDisposable, IAsyncDisposable
     public string Name { get; }
 
     /// <summary>What carries the frames, as it names itself: "SBP-001 REV 01.3".</summary>
-    public string Bridge => $"SBP-001 {_bridge.Firmware}";
+    public string Bridge => _bridge.Name;
 
     /// <summary>How the last requests went; as on the Modbus line, one lost for good is not counted.</summary>
     public LineQuality Quality { get; } = new();
 
-    /// <summary>The SBP-001 on a COM port, set to the CAN bus; closing the line sets it back to UART.</summary>
+    /// <summary>The adapter on a COM port, set to the CAN bus; closing the line leaves it free again.</summary>
     /// <param name="timeout">How long an answer is waited for; past it, silence.</param>
-    public static CanLine OpenSbp(string portName, TimeSpan? timeout = null, TimeSpan minInterval = default)
+    public static CanLine Open(
+        string portName,
+        CanAdapter adapter,
+        TimeSpan? timeout = null,
+        TimeSpan minInterval = default
+    )
     {
         var wait = timeout ?? DefaultTimeout;
-        IBytePort OpenPort() => new SerialBytePort(portName, SbpBridge.BaudRate, wait);
-        var port = Open(portName, OpenPort);
-        return Start(port, new SbpBridge(port, SbpSettle), OpenPort, SbpSettle, wait, minInterval);
+        Func<ICanBridge> open = adapter switch
+        {
+            CanAdapter.Sbp001 => () => SbpBridge.Open(portName, wait),
+            _ => throw new ArgumentOutOfRangeException(nameof(adapter), adapter, "No such adapter"),
+        };
+        return Start(portName, Attach(portName, open), open, wait, minInterval);
     }
 
     /// <summary>Some ports take seconds to open, and the bridge a second to set up: off the caller's thread.</summary>
-    public static Task<CanLine> OpenSbpAsync(
+    public static Task<CanLine> OpenAsync(
         string portName,
+        CanAdapter adapter,
         TimeSpan? timeout = null,
         TimeSpan minInterval = default,
         CancellationToken cancellationToken = default
-    ) => Task.Run(() => OpenSbp(portName, timeout, minInterval), cancellationToken);
+    ) => Task.Run(() => Open(portName, adapter, timeout, minInterval), cancellationToken);
 
     /// <summary>A line to an emulated SBP-001 whose bus holds a node: a frame in, its answer or null (silence) out.</summary>
     public static CanLine OpenSimulated(Func<CanFrame, CanFrame?> node) => OpenSimulated(new SbpEmulator(node));
@@ -80,7 +75,7 @@ public sealed class CanLine : IDisposable, IAsyncDisposable
     internal static CanLine OpenSimulated(SbpEmulator emulator)
     {
         var port = new SimulatedBytePort(emulator.Answer);
-        return Start(port, new SbpBridge(port, TimeSpan.Zero), null, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero);
+        return Start(port.Name, new SbpBridge(port, TimeSpan.Zero), null, TimeSpan.Zero, TimeSpan.Zero);
     }
 
     /// <summary>
@@ -123,19 +118,18 @@ public sealed class CanLine : IDisposable, IAsyncDisposable
         }
         lock (_gate)
         {
-            CloseQuietly(_port);
-            var port = Open(Name, _open);
-            var bridge = new SbpBridge(port, _settle);
+            CloseQuietly(_bridge);
+            var bridge = Attach(Name, _open);
             try
             {
                 Run(Name, bridge.Start);
             }
             catch
             {
-                CloseQuietly(port);
+                CloseQuietly(bridge);
                 throw;
             }
-            (_port, _bridge) = (port, bridge);
+            _bridge = bridge;
         }
     }
 
@@ -154,7 +148,7 @@ public sealed class CanLine : IDisposable, IAsyncDisposable
     public Task SendAsync(CanFrame frame, CancellationToken cancellationToken = default) =>
         Task.Run(() => Send(frame), cancellationToken);
 
-    /// <summary>Waits for the request on the line, sets the bridge back to UART and lets the port go.</summary>
+    /// <summary>Waits for the request on the line, leaves the bridge free and lets its port go.</summary>
     public void Dispose()
     {
         lock (_gate)
@@ -165,30 +159,29 @@ public sealed class CanLine : IDisposable, IAsyncDisposable
             }
             // A hung bridge or a pulled-out adapter cannot be set back; an error here would hide the one that led here
             catch (Exception e) when (e is CanLineException || IsPortFailure(e)) { }
-            CloseQuietly(_port);
+            CloseQuietly(_bridge);
         }
     }
 
     public async ValueTask DisposeAsync() => await Task.Run(Dispose).ConfigureAwait(false);
 
-    // The bridge set up for the bus, or the port let go of again
+    // The bridge set up for the bus, or its port let go of again
     private static CanLine Start(
-        IBytePort port,
-        SbpBridge bridge,
-        Func<IBytePort>? open,
-        TimeSpan settle,
+        string name,
+        ICanBridge bridge,
+        Func<ICanBridge>? open,
         TimeSpan timeout,
         TimeSpan minInterval
     )
     {
         try
         {
-            Run(port.Name, bridge.Start);
-            return new CanLine(port, bridge, open, settle, timeout, minInterval);
+            Run(name, bridge.Start);
+            return new CanLine(name, bridge, open, timeout, minInterval);
         }
         catch
         {
-            CloseQuietly(port);
+            CloseQuietly(bridge);
             throw;
         }
     }
@@ -230,7 +223,7 @@ public sealed class CanLine : IDisposable, IAsyncDisposable
         }
     }
 
-    private static IBytePort Open(string portName, Func<IBytePort> open)
+    private static ICanBridge Attach(string portName, Func<ICanBridge> open)
     {
         try
         {
@@ -291,11 +284,11 @@ public sealed class CanLine : IDisposable, IAsyncDisposable
         });
 
     // A port that failed may fail to close too
-    private static void CloseQuietly(IBytePort port)
+    private static void CloseQuietly(ICanBridge bridge)
     {
         try
         {
-            port.Dispose();
+            bridge.Dispose();
         }
         catch (Exception e) when (IsPortFailure(e)) { }
     }

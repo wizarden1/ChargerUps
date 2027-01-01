@@ -1,11 +1,11 @@
 using System.Collections.ObjectModel;
-using System.IO.Ports;
 using System.Text.Json;
 using ChargerUps.Gui.ViewModels.Control;
 using ChargerUps.Gui.ViewModels.Info;
 using ChargerUps.Gui.ViewModels.Monitor;
 using ChargerUps.Gui.ViewModels.Profile;
 using ChargerUps.Gui.ViewModels.Settings;
+using ChargerUps.ModbusMap.Driver;
 using ChargerUps.Shared.Device;
 using ChargerUps.Shared.Errors;
 using ChargerUps.Shared.Text;
@@ -31,7 +31,7 @@ public sealed partial class MainViewModel : ObservableObject
     private int _writes;
     private bool _showingError;
 
-    public MainViewModel(IDialogs dialogs, AppPaths? paths = null, Func<IEnumerable<string>>? portNames = null)
+    public MainViewModel(IDialogs dialogs, AppPaths? paths = null, Func<IEnumerable<ComPort>>? listPorts = null)
     {
         Dialogs = dialogs;
         Paths = paths ?? AppPaths.Default;
@@ -43,7 +43,7 @@ public sealed partial class MainViewModel : ObservableObject
         Control = new ControlViewModel(this);
         Info = new InfoViewModel(this);
         Line = new LineViewModel(this);
-        Connection = new ConnectionViewModel(this, portNames ?? (() => SerialPort.GetPortNames()));
+        Connection = new ConnectionViewModel(this, listPorts ?? ComPorts.List);
     }
 
     public IDialogs Dialogs { get; }
@@ -110,6 +110,11 @@ public sealed partial class MainViewModel : ObservableObject
     public string StatusLine => T("status.line", ("line", Session?.Device.Line ?? "—"));
     public string StatusModel => Session?.Device.Model ?? "—";
 
+    /// <summary>The program's own version; a picture run shows the bare number.</summary>
+    public AppVersion Version { get; init; } = AppVersion.Current;
+    public string StatusVersion => $"v{Version.Version}";
+    public string VersionTip => T("status.version-tip", ("version", Version));
+
     partial void OnSessionChanged(DeviceSession? value) => RaiseState();
 
     partial void OnIsBusyChanged(bool value) => RaiseState();
@@ -139,6 +144,9 @@ public sealed partial class MainViewModel : ObservableObject
             OnPropertyChanged(name);
         }
     }
+
+    /// <summary>The first line of the log: which build wrote the rest.</summary>
+    public void LogVersion() => Log(T("log.version", ("version", Version)));
 
     /// <summary>One line per event; safe to call from any thread.</summary>
     public void Log(string text)

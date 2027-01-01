@@ -1,5 +1,6 @@
 using System.Management.Automation;
 using ChargerUps.Core.Plan;
+using ChargerUps.PowerShell.Completion;
 using ChargerUps.PowerShell.Devices;
 using ChargerUps.Shared.Catalog;
 using ChargerUps.Shared.Device;
@@ -19,10 +20,12 @@ public sealed class SetCucValueCommand : DeviceCmdlet
     private readonly List<(string Name, object Value)> _asked = [];
 
     [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
+    [CompleteNames(NameSet.Settings)]
     public string Name { get; set; } = "";
 
     /// <summary>A number, or a value name such as on or 3stage.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
+    [ArgumentCompleter(typeof(ValueCompleter))]
     public object Value { get; set; } = "";
 
     /// <summary>Writes past the map's ranges and rules, as «without checks» in the window.</summary>

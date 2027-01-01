@@ -1,4 +1,5 @@
 using System.Management.Automation;
+using ChargerUps.PowerShell.Completion;
 using ChargerUps.PowerShell.Devices;
 using ChargerUps.Shared.Catalog;
 
@@ -12,6 +13,7 @@ public sealed class GetCucValueCommand : DeviceCmdlet
     /// <summary>Parameter names of any kind, wildcards allowed: settings, commands, passport, live values.</summary>
     [Parameter(Position = 0)]
     [SupportsWildcards]
+    [CompleteNames(NameSet.All)]
     public string[]? Name { get; set; }
 
     protected override void Process()

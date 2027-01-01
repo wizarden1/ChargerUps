@@ -3,7 +3,9 @@ using ChargerUps.Can;
 using ChargerUps.ModbusMap.Driver;
 using ChargerUps.ModbusMap.Emulator;
 using ChargerUps.ModbusMap.Map;
+using ChargerUps.ModbusMap.Schema;
 using ChargerUps.Shared.Device;
+using ChargerUps.Shared.Errors;
 using ChargerUps.Shared.Lines;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -121,6 +123,37 @@ public class CanTests
         var overModbus = await modbus.ReadAsync(names, Ct);
         var overCan = await can.ReadAsync(names, Ct);
         Assert.Equal(overModbus.Select(v => $"{v.Name}={v.Value}"), overCan.Select(v => $"{v.Name}={v.Value}"));
+    }
+
+    // As a DRS-...CAN is reached: the same map, the bus said, an address of that bus
+    [Fact]
+    public async Task A_map_of_two_buses_is_spoken_on_the_one_asked_for()
+    {
+        await using var can = await MapDevice.ConnectAsync(
+            new MapConnection("drs", LineAddress.Simulated("DRS-480-48", MapBus.Can), Language: "en"),
+            null,
+            Ct
+        );
+        await using var first = await MapDevice.ConnectAsync(
+            new MapConnection("drs", LineAddress.Simulated("DRS-480-48"), Language: "en"),
+            null,
+            Ct
+        );
+        Assert.Equal(("0x03", "CAN"), (can.Address, can.Line));
+        Assert.Equal(("0x83", "RTU"), (first.Address, first.Line));
+    }
+
+    [Fact]
+    public async Task A_bus_the_map_does_not_describe_is_refused_by_name()
+    {
+        var e = await Assert.ThrowsAsync<ChargerUpsException>(() =>
+            MapDevice.ConnectAsync(
+                new MapConnection("npb", LineAddress.Simulated("NPB-1700-48", MapBus.Modbus)),
+                null,
+                Ct
+            )
+        );
+        Assert.Equal("Map npb does not describe the bus Modbus; it has Can", e.Message);
     }
 
     [Fact]

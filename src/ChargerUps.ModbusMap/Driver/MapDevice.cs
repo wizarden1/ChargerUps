@@ -1,3 +1,4 @@
+using ChargerUps.Can;
 using ChargerUps.ModbusMap.Emulator;
 using ChargerUps.ModbusMap.Import;
 using ChargerUps.ModbusMap.Map;
@@ -73,8 +74,8 @@ public sealed partial class MapDevice : IDevice, ILineHealth, IProfileImport
     public string Family => _map.Data.Family;
     public string Driver => "Map";
 
-    /// <summary>The kinds of line this driver opens, in the order a window offers them.</summary>
-    public static IReadOnlyList<LineKind> LineKinds { get; } = [LineKind.Serial, LineKind.Simulated];
+    /// <summary>The CAN adapters this driver can work through, in the order a window offers them.</summary>
+    public static IReadOnlyList<CanAdapter> CanAdapters { get; } = Enum.GetValues<CanAdapter>();
 
     /// <summary>The COM port; a simulated line goes nowhere, so it says so in the window's language.</summary>
     public string Connection => Emulator is not null ? new Phrase("line.simulator").ToString() : _line.Name;
@@ -137,6 +138,10 @@ public sealed partial class MapDevice : IDevice, ILineHealth, IProfileImport
 
     private static Phrase Port(LineAddress line) =>
         line.Kind == LineKind.Simulated ? new Phrase("line.simulated") : new Phrase("line.port", ("port", line.Target));
+
+    /// <summary>What to look at when no unit answers: it depends on what stands between the COM port and the unit.</summary>
+    public static Phrase WhatToCheck(MapBus bus) =>
+        new(bus == MapBus.Modbus ? "connect.check-modbus" : "connect.check-can");
 
     /// <summary>Asks every candidate address for its model; silence means nobody is there.</summary>
     public static Task<IReadOnlyList<FoundDevice>> FindAsync(

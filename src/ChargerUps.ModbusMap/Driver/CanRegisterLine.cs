@@ -17,6 +17,8 @@ internal sealed class CanRegisterLine(CanLine line, MapCanLine can, string setti
 
     public string Settings => settings;
 
+    public MapBus Bus => MapBus.Can;
+
     public LineQuality Quality => line.Quality;
 
     public async Task<Dictionary<string, ushort[]>> ReadAsync(

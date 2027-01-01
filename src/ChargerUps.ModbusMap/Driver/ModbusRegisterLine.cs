@@ -1,4 +1,5 @@
 using ChargerUps.ModbusMap.Map;
+using ChargerUps.ModbusMap.Schema;
 using ChargerUps.ModbusRtu;
 using ChargerUps.Shared.Lines;
 using Microsoft.Extensions.Logging;
@@ -12,6 +13,8 @@ internal sealed class ModbusRegisterLine(ModbusLine line, string settings, ReadL
     public string Name => line.Name;
 
     public string Settings => settings;
+
+    public MapBus Bus => MapBus.Modbus;
 
     public LineQuality Quality => line.Quality;
 

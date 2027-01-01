@@ -1,4 +1,5 @@
 using ChargerUps.ModbusMap.Map;
+using ChargerUps.ModbusMap.Schema;
 using ChargerUps.Shared.Lines;
 
 namespace ChargerUps.ModbusMap.Driver;
@@ -14,6 +15,9 @@ internal interface IRegisterLine : IAsyncDisposable
 
     /// <summary>Its settings in short, for the status bar.</summary>
     string Settings { get; }
+
+    /// <summary>The bus it is: a unit's addresses differ from bus to bus.</summary>
+    MapBus Bus { get; }
 
     LineQuality Quality { get; }
 

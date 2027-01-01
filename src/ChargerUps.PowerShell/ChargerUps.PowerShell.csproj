@@ -13,9 +13,9 @@
     <ProjectReference Include="..\ChargerUps.ModbusMap\ChargerUps.ModbusMap.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- What Import-Module reads: the dll to load and the cmdlets to export -->
+    <!-- What Import-Module reads: the manifest, how objects look, and Get-Help's texts by language -->
     <None
-      Include="ChargerUps.psd1"
+      Include="ChargerUps.psd1;ChargerUps.format.ps1xml;en-US\*;ru\*"
       CopyToOutputDirectory="PreserveNewest"
       CopyToPublishDirectory="PreserveNewest"
     />

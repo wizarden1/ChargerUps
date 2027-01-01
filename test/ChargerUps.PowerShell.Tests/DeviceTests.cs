@@ -121,6 +121,24 @@ public sealed class DeviceTests
     }
 
     [Fact]
+    public void A_unit_is_reached_on_the_bus_asked_for_if_its_map_has_it()
+    {
+        var (output, errors) = Pwsh.Run(
+            """
+            $can = Connect-CucDevice drs -Simulate DRS-480-48 -Bus Can
+            $can.Address, $can.Line
+            Connect-CucDevice npb -Simulate NPB-1700-48 -Bus Modbus
+            """
+        );
+        Assert.Equal(["0x03", "CAN"], output.Select(o => (string)o.BaseObject));
+        var error = Assert.Single(errors);
+        Assert.Equal(
+            "connect.no-bus,ChargerUps.PowerShell.Devices.ConnectCucDeviceCommand",
+            error.FullyQualifiedErrorId
+        );
+    }
+
+    [Fact]
     public void Nothing_connected_is_an_error_but_disconnecting_it_is_not()
     {
         var (output, errors) = Pwsh.Run("Get-CucValue\nDisconnect-CucDevice");

@@ -18,7 +18,14 @@ public partial class App : Application
         var window = new MainWindow();
         try
         {
-            _vm = new MainViewModel(new WpfDialogs(window, unattended: options.Shots is not null));
+            // Pictures are the same on any computer: a picture run has ports of its own
+            _vm = new MainViewModel(
+                new WpfDialogs(window, unattended: options.Shots is not null),
+                listPorts: options.Shots is null ? null : () => PictureRun.Ports
+            )
+            {
+                Version = options.Shots is null ? AppVersion.Current : new AppVersion(AppVersion.Current.Number, ""),
+            };
             // The last run's choices first, the command line wins over them; a picture run keeps to its own
             if (options.Shots is null)
             {
@@ -36,6 +43,7 @@ public partial class App : Application
             }
 
             window.DataContext = _vm;
+            _vm.LogVersion();
             window.Show();
             if (options.Simulate is { } model)
             {

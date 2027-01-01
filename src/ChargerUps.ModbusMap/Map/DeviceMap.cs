@@ -30,6 +30,9 @@ public sealed class DeviceMap
     public MapFile Data { get; }
     public string Name => System.IO.Path.GetFileName(Path).Replace(".map.json", "", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The buses it describes, never none; the first is taken when nobody says which.</summary>
+    public IReadOnlyList<MapBus> Buses => Data.Transport.Buses;
+
     public static string MapsDir => DataPaths.Get("maps");
 
     /// <summary>A map name in maps\ (e.g. drs) or a path to *.map.json.</summary>
@@ -75,7 +78,7 @@ public sealed class DeviceMap
             .Select(p =>
             {
                 var m = Load(p);
-                return new MapInfo(m.Name, m.Data.Family, [.. m.Data.Models.Keys], m.Languages(), p);
+                return new MapInfo(m.Name, m.Data.Family, m.Buses, [.. m.Data.Models.Keys], m.Languages(), p);
             });
 
     public MapRef Resolve(string name)
@@ -113,20 +116,20 @@ public sealed class DeviceMap
     }
 
     /// <summary>Addresses the map allows, the factory default first: an unconfigured device answers there.</summary>
-    public IReadOnlyList<int> SlaveIds()
+    public IReadOnlyList<int> SlaveIds(MapBus? bus = null)
     {
-        var sid = Data.Transport.Addresses;
+        var sid = AddressesOn(bus);
         var first = Convert.ToInt32(sid.Range[0], 16);
         var last = Convert.ToInt32(sid.Range[1], 16);
         var dflt = sid.Default is null ? first : Convert.ToInt32(sid.Default, 16);
         return [dflt, .. Enumerable.Range(first, last - first + 1).Where(id => id != dflt)];
     }
 
-    public IEnumerable<MapAddressInfo> Addresses(string? language = null)
+    public IEnumerable<MapAddressInfo> Addresses(string? language = null, MapBus? bus = null)
     {
         var labels = LoadLabels(ResolveLanguage(language, out _));
-        var hints = Data.Transport.Addresses.Hints;
-        var ids = SlaveIds();
+        var hints = AddressesOn(bus).Hints;
+        var ids = SlaveIds(bus);
         foreach (var id in ids)
         {
             var address = FormatAddress(id);
@@ -136,8 +139,10 @@ public sealed class DeviceMap
     }
 
     /// <summary>How the device is given its address, in the language asked when the map has it.</summary>
-    public string? AddressSetting(string? language = null) =>
-        LoadLabels(ResolveLanguage(language, out _)).GetValueOrDefault("address:set") ?? Data.Transport.Addresses.Set;
+    public string? AddressSetting(string? language = null, MapBus? bus = null) =>
+        LoadLabels(ResolveLanguage(language, out _)).GetValueOrDefault("address:set") ?? AddressesOn(bus).Set;
+
+    private MapSlaveIds AddressesOn(MapBus? bus) => Data.Transport.AddressesOn(bus ?? Buses[0]);
 
     public static string FormatAddress(int slaveId) => $"0x{slaveId:X2}";
 

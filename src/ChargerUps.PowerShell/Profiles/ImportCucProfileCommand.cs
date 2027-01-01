@@ -1,5 +1,6 @@
 using System.Management.Automation;
 using ChargerUps.Core.Profiles;
+using ChargerUps.PowerShell.Completion;
 using ChargerUps.PowerShell.Devices;
 using ChargerUps.PowerShell.Values;
 using ChargerUps.Shared.Text;
@@ -19,6 +20,7 @@ public sealed class ImportCucProfileCommand : DeviceCmdlet
 
     /// <summary>Only these parameters of the profile; the rest stay as the unit holds them.</summary>
     [Parameter]
+    [CompleteNames(NameSet.Settings)]
     public string[]? Name { get; set; }
 
     /// <summary>Writes past the map's ranges and rules, and a failed write does not stop the rest.</summary>
