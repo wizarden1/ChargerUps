@@ -8,6 +8,13 @@ Checked on live DRS-240-12, DRS-480-48 and NPB-1700-48 units.
 
 Everything the program knows about a device lives in a map (`data/maps/*.map.json`), not in the code: registers, scaling, rules, models. Another device of the same kind is another map.
 
+## Download
+
+Ready-made builds are on the [Releases](https://github.com/wizarden1/ChargerUps/releases) page:
+
+- `v…` — the program, for Windows x64 with the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Unpack anywhere and run `ChargerUps.exe`. It is not signed, so Windows may ask before the first start
+- `module-v…` — the PowerShell module, for PowerShell 7.6 or later. Run `Unblock-File` on the zip before unpacking, pwsh does not load files marked as downloaded; then unpack it into a folder from `$env:PSModulePath` and `Import-Module ChargerUps`
+
 ## Requirements
 
 - Windows with .NET 10 Desktop Runtime (to run)
@@ -44,7 +51,7 @@ doc/        how to use it; images/ holds the window's pictures
 samples/    example profiles
 src/        the program (C#, .NET 10, WPF); developer notes in src/README.md
 test/       tests
-tools/      publish.cmd; checks of the cell library and of a map against a unit; a read-only probe through the SBP-001
+tools/      publish.cmd, publish-module.cmd, version.ps1; checks of the cell library and of a map against a unit; a read-only probe through the SBP-001
 ```
 
 ## License

@@ -1,0 +1,12 @@
+# The program's version: tags v1.1.0. A commit counts unless every file in it is on the list below
+workflow: GitHubFlow/v1
+calculation:
+  tag-prefix: 'v'
+  ignore:
+    paths:
+      # The module has a version of its own: GitVersion.module.yml
+      - ^src/ChargerUps\.PowerShell/
+      # Not in what a user gets
+      - ^(test|doc|samples|tools|\.config|\.github)/
+      - ^src/(README\.md|ChargerUps\.slnx)$
+      - ^(README\.md|LICENSE|THIRD-PARTY-NOTICES\.md|global\.json|nuget\.config|\.gitignore|\.gitattributes|\.editorconfig|\.csharpierignore)$

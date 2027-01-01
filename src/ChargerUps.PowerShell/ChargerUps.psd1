@@ -1,6 +1,7 @@
 @{
     RootModule           = 'ChargerUps.PowerShell.dll'
-    ModuleVersion        = '0.1.0'
+    # This and Prerelease below are written by tools\stamp-module.ps1, from the git tags
+    ModuleVersion        = '0.0.0'
     GUID                 = '9287e52d-b8b9-4fea-9c1a-59d914b36809'
     Author               = 'Dennis Ananyin'
     Copyright            = '(c) 2026 Dennis Ananyin. MIT License.'
@@ -25,7 +26,8 @@
     VariablesToExport    = @()
     PrivateData          = @{
         PSData = @{
-            Tags = @('MEANWELL', 'DRS', 'NPB', 'Modbus', 'CAN', 'Charger', 'UPS')
+            Prerelease = 'local'
+            Tags       = @('MEANWELL', 'DRS', 'NPB', 'Modbus', 'CAN', 'Charger', 'UPS')
         }
     }
 }

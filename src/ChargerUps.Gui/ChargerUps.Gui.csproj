@@ -19,5 +19,12 @@
     <PackageReference Include="ScottPlot.WPF" />
     <!-- Ships for .NET Framework only and runs on .NET as is: NU1701 says so for every ScottPlot.WPF user -->
     <PackageReference Include="SkiaSharp.Views.WPF" NoWarn="NU1701" />
+    <!-- Comes with ScottPlot anyway; named here for the path to its notices: Skia and HarfBuzz are inside the exe -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" GeneratePathProperty="true" />
+    <None
+      Include="$(PkgSkiaSharp_NativeAssets_Win32)\THIRD-PARTY-NOTICES.txt"
+      Link="SkiaSharp-NOTICES.txt"
+      CopyToPublishDirectory="PreserveNewest"
+    />
   </ItemGroup>
 </Project>

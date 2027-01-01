@@ -35,6 +35,29 @@ dotnet run --project src\ChargerUps.Gui
 
 Switches: `--map drs`; `--lang ru|en|auto` — the language of the window and the names; `--simulate DRS-480-48` — connect to the simulator at start. Together with `--shots FOLDER` the window first takes a picture of the connection bar as it opens (COM port), then connects to the simulator and fills the tabs by itself (a value in «In profile»; «+» and a pick from a list, «+» and an off/on tick, «+» and an emptied box — through the window's own controls, as a mouse would; three samples for the chart, a saved profile), saves a picture of every tab and of the fitting dialog, presses the line quality square on a clean line and with every tenth request lost (pictures of the window and the test panel), switches the language there and back and checks that the tabs changed their captions, writes the saved profile into the simulator (no backup), saves the log and `trace.txt`, and exits with code 1 if anything went wrong. It is a quick look at the whole window after markup changes.
 
+## Versions
+
+Four of them, all SemVer, each raised only by a change in what it covers:
+
+- **the program** — tags `v1.1.0`; the window, the battery fitting and everything below them;
+- **the PowerShell module** — tags `module-v0.2.0`; its cmdlets and everything below them;
+- **each map** — `mapVersion` in the map itself, by hand.
+
+GitVersion counts the first two from the tags, by `.config\GitVersion.app.yml` and `.config\GitVersion.module.yml`: they list the paths that do not count (docs, tests, tools, and for each product the other's code). A commit counts unless every file in it is on that list, so a change of the window and one of the module go in separate commits. A commit in the shared code or in `data\` counts for both: maps are shipped inside both. It raises the patch; `+semver: minor` or `+semver: major` in the message raises more.
+
+`tools\publish.cmd` and `tools\publish-module.cmd` write the version into what they build: `1.1.0` on a tag, `1.1.1-2` two commits later, `-dirty` at the end when shipped files are not committed. Any other build is `0.0.0-local`.
+
+`.github\workflows\ci.yml` builds, tests and packs every push to `main` and every pull request. On a tag it then publishes the zip as a GitHub release: the program for `v*`, the module for `module-v*`.
+
+A release: push the commit, then ask for the command, run it and push the tag it makes.
+
+```powershell
+tools\version.ps1 app -Tag
+tools\version.ps1 module -Tag
+```
+
+The command names the commit, and that matters: a tag on a commit that does not count is not seen, and the workflow stops when the tag is not the version GitVersion counts. The tag's message becomes the text of the release: say what is new in a second `-m`.
+
 ## Build and tests
 
 From the repository root:
