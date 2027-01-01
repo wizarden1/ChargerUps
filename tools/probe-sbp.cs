@@ -17,7 +17,7 @@ var portName = args.Length > 0 ? args[0] : "COM5";
 try
 {
     var opening = Stopwatch.StartNew();
-    using var line = CanLine.OpenSbp(portName);
+    using var line = CanLine.Open(portName, CanAdapter.Sbp001);
     Console.WriteLine($"{line.Bridge} on {line.Name}, set to CAN in {opening.ElapsedMilliseconds} ms");
     var found = Probe.Scan(line);
     foreach (var address in found)

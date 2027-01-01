@@ -1,6 +1,5 @@
 using ChargerUps.Gui.ViewModels.Settings;
 using ChargerUps.Gui.ViewModels.Shell;
-using ChargerUps.ModbusMap.Driver;
 using Xunit;
 
 namespace ChargerUps.Gui.Tests;
@@ -31,7 +30,7 @@ internal sealed class GuiHarness : IAsyncDisposable
         var dir = Path.Combine(Path.GetTempPath(), "chargerups-gui-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var g = new GuiHarness(dir);
-        g.Vm.Connection.SelectedKind = LineKind.Simulated;
+        g.Vm.Connection.SelectedKind = ConnectionKind.Simulated;
         g.Vm.Connection.SelectedModel = "DRS-480-48";
         // The window and the names in one language, whatever the machine's: the tests read Russian texts
         g.Vm.Connection.SelectedLanguage = "ru";

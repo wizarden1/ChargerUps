@@ -1,6 +1,6 @@
 # <img src="src/ChargerUps.Gui/Assets/icon.svg" width="40" alt=""> Charger & UPS Configurator
 
-Windows tool to configure and monitor MEAN WELL chargers: DRS-240/480 UPS chargers over RS485 (Modbus RTU), and NPB-450/750/1200/1700 chargers over CAN through MEAN WELL's SBP-001 programmer. Charge curve, setting profiles with backup and rollback, commands, monitoring with a chart and a line test; on a DRS also the mains thresholds and the UPS mode. Settings files of MEAN WELL's SBP-001 program open as profiles.
+Windows tool to configure and monitor MEAN WELL chargers: DRS-240/480 UPS chargers over RS485 (Modbus RTU), and NPB-450/750/1200/1700 chargers over CAN through MEAN WELL's SBP-001 programmer. DRS models built with CAN go through the SBP-001 too, so far tried on the simulator only. Charge curve, setting profiles with backup and rollback, commands, monitoring with a chart and a line test; on a DRS also the mains thresholds and the UPS mode. Settings files of MEAN WELL's SBP-001 program open as profiles.
 
 Checked on live DRS-240-12, DRS-480-48 and NPB-1700-48 units.
 
@@ -19,7 +19,7 @@ Ready-made builds are on the [Releases](https://github.com/wizarden1/ChargerUps/
 
 - Windows with .NET 10 Desktop Runtime (to run)
 - .NET 10 SDK (to build)
-- A DRS: a USB–RS485 adapter. An NPB: the SBP-001 programmer with its SBP#1 cable. Connecting either is in [doc/hardware.md](doc/hardware.md)
+- A DRS: a USB–RS485 adapter; a DRS-…CAN: the SBP-001 programmer with its SBP#2 cable. An NPB: the SBP-001 with its SBP#1 cable. Connecting either is in [doc/hardware.md](doc/hardware.md)
 
 ## Build
 
@@ -39,6 +39,7 @@ Tests: `dotnet test --solution src\ChargerUps.slnx`
 - [doc/battery.md](doc/battery.md) — fitting the charge settings to a battery
 - [doc/monitoring.md](doc/monitoring.md) — monitoring, the chart, CSV logs
 - [doc/control-and-device.md](doc/control-and-device.md) — commands and the unit's passport
+- [doc/module.md](doc/module.md) — the PowerShell module: the same work from scripts
 - [doc/data-files.md](doc/data-files.md) — maps, profiles, cell library, settings: where they live and how to edit them
 
 The window speaks English and Russian (`data/lang/`).

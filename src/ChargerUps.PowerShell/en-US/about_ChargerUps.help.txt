@@ -1,0 +1,76 @@
+TOPIC
+    about_ChargerUps
+
+SHORT DESCRIPTION
+    Configures MEAN WELL DRS units and NPB chargers over RS485 and CAN.
+
+LONG DESCRIPTION
+    The module does from scripts what the Charger & UPS Configurator window
+    does, through the same checks: the ranges of the model, the rules of the
+    device map, a backup before a profile is written.
+
+  QUICK START
+    Without hardware, on a simulated unit:
+
+        Connect-CucDevice drs -Simulate DRS-480-48
+        Get-CucValue CURVE_*
+        Set-CucValue CURVE_CC 5 -WhatIf
+        Disconnect-CucDevice
+
+    With a real one, give the COM port instead:
+
+        Connect-CucDevice drs COM3
+        Connect-CucDevice npb COM5
+
+    An NPB is on CAN, and COM5 is then the port of an SBP-001 programmer. A DRS
+    is on RS485 unless it was built with CAN:
+
+        Connect-CucDevice drs COM5 -Bus Can
+
+  WHAT IS CONNECTED
+    Connect-CucDevice returns the unit and makes it the default for the other
+    cmdlets. With several units, keep each in a variable and pass it with
+    -Device or down the pipeline.
+
+    The port stays busy until Disconnect-CucDevice, so a script calls it in a
+    finally block. An SBP-001 with a green LED is free.
+
+  NAMES
+    Parameters have the names of the MEAN WELL manual: CURVE_CV, BAT_UVP_SET.
+    One field of a register comes after a dot: CURVE_CONFIG.TCS. Names and
+    values are the same in every language, so a script works on any computer.
+
+    Press Tab to complete maps, COM ports, models, names and values. Names and
+    values come from the connected unit; Tab never reads from it.
+
+  WRITING
+    Set-CucValue changes settings, Invoke-CucCommand runs commands such as
+    OPERATION, Import-CucProfile writes a whole profile. All three ask first.
+
+        -WhatIf             shows the changes and writes nothing
+        -Confirm:$false     does not ask; a script that runs unattended needs it
+        -Force              writes past the ranges and rules of the map
+
+    Only Import-CucProfile makes a backup. Before the first Set-CucValue make
+    one yourself:
+
+        Export-CucProfile before.json
+
+    and to go back:
+
+        Import-CucProfile before.json
+
+  ERRORS
+    The error id is the same in every language, the message is not. Match the
+    id:
+
+        try { Connect-CucDevice drs COM3 -ErrorAction Stop }
+        catch {
+            if ($_.FullyQualifiedErrorId -like 'map.not-found,*') { ... }
+        }
+
+SEE ALSO
+    Get-CucMap
+    Connect-CucDevice
+    Set-CucValue
+    Import-CucProfile

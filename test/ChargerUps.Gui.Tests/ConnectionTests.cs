@@ -77,16 +77,15 @@ public sealed class ConnectionTests
         );
 
     [Fact]
-    public Task The_kind_of_line_picks_the_address_and_found_blocks_belong_to_the_kind_searched() =>
+    public Task What_was_found_belongs_to_the_way_it_was_searched() =>
         GuiHarness.Run(
             async g =>
             {
                 var c = g.Vm.Connection;
-                Assert.Equal([LineKind.Serial, LineKind.Simulated], c.Kinds);
                 await c.FindCommand.ExecuteAsync(null);
                 Assert.Equal(2, c.AddressItems.Count);
 
-                c.SelectedKind = LineKind.Serial;
+                c.SelectedKind = ConnectionKind.Modbus;
                 Assert.True(c.IsSerial);
                 Assert.False(c.IsSimulated);
                 Assert.Single(c.AddressItems);
@@ -96,7 +95,67 @@ public sealed class ConnectionTests
             connect: false
         );
 
-    // How a unit is given its address is the map's: the field's tip changes with the map, nothing names a bus
+    // A DRS is built for one bus or the other, so the user says which; an NPB has CAN alone
+    [Fact]
+    public Task The_ways_to_connect_are_the_maps_buses_and_the_simulator() =>
+        GuiHarness.Run(
+            g =>
+            {
+                var c = g.Vm.Connection;
+                Assert.Equal([ConnectionKind.Modbus, ConnectionKind.Can, ConnectionKind.Simulated], c.Kinds);
+                c.SelectedKind = ConnectionKind.Modbus;
+                Assert.False(c.IsCan);
+
+                // Each map starts on its first bus: an NPB on CAN does not make the next DRS a CAN one
+                c.SelectedMap = c.Maps.Single(m => m.Name == "npb");
+                Assert.Equal([ConnectionKind.Can, ConnectionKind.Simulated], c.Kinds);
+                Assert.Equal(ConnectionKind.Can, c.SelectedKind);
+                Assert.True(c.IsCan);
+                Assert.True(c.IsSerial);
+                c.SelectedMap = c.Maps.Single(m => m.Name == "drs");
+                Assert.Equal(ConnectionKind.Modbus, c.SelectedKind);
+
+                // The simulator plays any map
+                c.SelectedKind = ConnectionKind.Simulated;
+                c.SelectedMap = c.Maps.Single(m => m.Name == "npb");
+                Assert.Equal(ConnectionKind.Simulated, c.SelectedKind);
+                return Task.CompletedTask;
+            },
+            connect: false
+        );
+
+    [Fact]
+    public void Opening_the_port_list_reads_the_ports_anew()
+    {
+        List<ComPort> ports = [];
+        var c = new MainViewModel(new FakeDialogs(), listPorts: () => ports).Connection;
+        Assert.Equal([PortItem.None], c.Ports);
+        Assert.Null(c.SelectedPort);
+
+        void Open()
+        {
+            c.PortListOpen = true;
+            c.PortListOpen = false;
+        }
+
+        // The one there is needs no choosing
+        ports.Add(new("COM5", "Prolific USB-to-Serial Comm Port"));
+        Open();
+        Assert.Equal("COM5", c.SelectedPort);
+
+        // More of them leave the choice alone, a lost one goes to what is left
+        ports.Insert(0, new("COM1", "Communications Port"));
+        Open();
+        Assert.Equal((2, "COM5"), (c.Ports.Count, c.SelectedPort));
+        ports.RemoveAt(1);
+        Open();
+        Assert.Equal("COM1", c.SelectedPort);
+        ports.Clear();
+        Open();
+        Assert.Null(c.SelectedPort);
+    }
+
+    // How a unit is given its address is the map's: the field's tip changes with the map and the bus
     [Fact]
     public Task The_address_tip_follows_the_map() =>
         GuiHarness.Run(
@@ -106,6 +165,12 @@ public sealed class ConnectionTests
                 await c.LanguageChange;
                 Assert.Contains(
                     "разъёме CN12:\n0x83 — без перемычек, заводской",
+                    c.AddressTip,
+                    StringComparison.Ordinal
+                );
+                c.SelectedKind = ConnectionKind.Can;
+                Assert.Contains(
+                    "разъёме CN12:\n0x03 — без перемычек, заводской",
                     c.AddressTip,
                     StringComparison.Ordinal
                 );

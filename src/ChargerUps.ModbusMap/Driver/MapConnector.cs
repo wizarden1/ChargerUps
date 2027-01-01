@@ -22,7 +22,8 @@ internal static class MapConnector
     {
         var map = DeviceMap.Load(connection.Map);
         var language = MapDevice.PickLanguage(map, connection.Language, log);
-        var candidates = map.SlaveIds();
+        var bus = BusOf(map, connection.Line);
+        var candidates = map.SlaveIds(bus);
         if (connection.SlaveId is { } asked && !candidates.Contains(asked))
         {
             throw new ChargerUpsException(
@@ -37,7 +38,8 @@ internal static class MapConnector
 
         var (line, emulator) = await OpenLineAsync(
                 map,
-                connection,
+                bus,
+                connection.Line,
                 connection.SlaveId ?? candidates[0],
                 log,
                 cancellationToken
@@ -84,8 +86,16 @@ internal static class MapConnector
     )
     {
         var map = DeviceMap.Load(connection.Map);
-        var candidates = map.SlaveIds();
-        var (line, _) = await OpenLineAsync(map, connection, candidates[0], NullLogger.Instance, cancellationToken)
+        var bus = BusOf(map, connection.Line);
+        var candidates = map.SlaveIds(bus);
+        var (line, _) = await OpenLineAsync(
+                map,
+                bus,
+                connection.Line,
+                candidates[0],
+                NullLogger.Instance,
+                cancellationToken
+            )
             .ConfigureAwait(false);
         await using (line.ConfigureAwait(false))
         {
@@ -135,7 +145,7 @@ internal static class MapConnector
                 await ReadModelAsync(line, map, given, retries: 2, cancellationToken).ConfigureAwait(false)
             );
         }
-        var candidates = map.SlaveIds();
+        var candidates = map.SlaveIds(line.Bus);
         var found = await FindOnLineAsync(line, map, candidates, cancellationToken).ConfigureAwait(false);
         var known = found.Where(f => f.Known).ToList();
         var answered = string.Join(
@@ -150,7 +160,13 @@ internal static class MapConnector
             _ when found.Count > 0 => throw new ChargerUpsException(
                 new Phrase("connect.only-unknown", ("answered", answered))
             ),
-            _ => throw new DeviceException(new Phrase("connect.nobody", ("range", RangeText(candidates)))),
+            _ => throw new DeviceException(
+                new Phrase(
+                    "connect.nobody",
+                    ("range", RangeText(candidates)),
+                    ("check", MapDevice.WhatToCheck(line.Bus))
+                )
+            ),
         };
     }
 
@@ -185,20 +201,38 @@ internal static class MapConnector
         return new FactorTable(MapCodec.ScalingFactors(map.Data, r.Reg, words[r.Register]));
     }
 
-    // The one place a line address becomes a line: Modbus when the map describes it, else CAN. A new kind of line is
-    // a new case in each
+    // The bus asked for, if the map describes it; its first when nobody says which
+    private static MapBus BusOf(DeviceMap map, LineAddress line)
+    {
+        var bus = line.Bus ?? map.Buses[0];
+        return map.Buses.Contains(bus)
+            ? bus
+            : throw new ChargerUpsException(
+                new Phrase("connect.no-bus", ("map", map.Name), ("bus", bus), ("buses", string.Join(", ", map.Buses)))
+            );
+    }
+
+    // The one place a line address becomes a line. A new kind of line is a new case in each
     private static Task<(IRegisterLine Line, MapEmulator? Emulator)> OpenLineAsync(
         DeviceMap map,
-        MapConnection connection,
+        MapBus bus,
+        LineAddress address,
         int emulatorId,
         ILogger log,
         CancellationToken cancellationToken
     ) =>
-        map.Data.Transport switch
+        (bus, map.Data.Transport) switch
         {
-            { Modbus: { } modbus } => OpenModbusAsync(map, modbus, connection.Line, emulatorId, log, cancellationToken),
-            { Can: { } can } => OpenCanAsync(map, can, connection.Line, emulatorId, cancellationToken),
-            _ => throw new InvalidOperationException($"Map {map.Name} has no transport"),
+            (MapBus.Modbus, { Modbus: { } modbus }) => OpenModbusAsync(
+                map,
+                modbus,
+                address,
+                emulatorId,
+                log,
+                cancellationToken
+            ),
+            (MapBus.Can, { Can: { } can }) => OpenCanAsync(map, can, address, emulatorId, cancellationToken),
+            _ => throw new InvalidOperationException($"Map {map.Name} does not describe {bus}"),
         };
 
     private static async Task<(IRegisterLine Line, MapEmulator? Emulator)> OpenModbusAsync(
@@ -233,7 +267,7 @@ internal static class MapConnector
         }
     }
 
-    // A COM port on a CAN map is the SBP-001 programmer on it; the status bar shows it with its firmware
+    // On a COM port there is an adapter; the status bar shows it as it names itself
     private static async Task<(IRegisterLine Line, MapEmulator? Emulator)> OpenCanAsync(
         DeviceMap map,
         MapCanLine can,
@@ -250,7 +284,12 @@ internal static class MapConnector
             case LineKind.Serial:
                 var minInterval = TimeSpan.FromMilliseconds(can.Timing.MinRequestPeriodMs);
                 var line = await CanLine
-                    .OpenSbpAsync(address.Target, minInterval: minInterval, cancellationToken: cancellationToken)
+                    .OpenAsync(
+                        address.Target,
+                        address.Adapter,
+                        minInterval: minInterval,
+                        cancellationToken: cancellationToken
+                    )
                     .ConfigureAwait(false);
                 return (new CanRegisterLine(line, can, line.Bridge), null);
             default:

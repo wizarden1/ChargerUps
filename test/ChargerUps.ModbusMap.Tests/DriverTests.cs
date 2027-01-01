@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ChargerUps.Can;
 using ChargerUps.ModbusMap.Driver;
 using ChargerUps.ModbusMap.Emulator;
 using ChargerUps.ModbusMap.Map;
@@ -251,7 +252,9 @@ public class DriverTests
         ids.UnionWith(ids.Select(i => $"desc:{i}").ToList());
         ids.UnionWith(map.Data.Composites.Keys);
         ids.UnionWith(map.Data.Sections.Select(s => $"section:{s.Id}"));
-        ids.UnionWith(map.Data.Transport.Addresses.Hints!.Keys.Select(a => $"address:{a}").Append("address:set"));
+        ids.UnionWith(
+            map.Buses.SelectMany(b => map.Addresses("en", b)).Select(a => $"address:{a.Address}").Append("address:set")
+        );
         ids.UnionWith(map.Data.Battery!.Notes.Select(n => $"note:{n.Id}"));
         Assert.DoesNotContain(ru.Keys, k => !ids.Contains(k));
     }
@@ -306,6 +309,19 @@ public class DriverTests
     }
 
     [Fact]
+    public void A_bus_has_addresses_of_its_own_and_the_words_for_them_are_translated()
+    {
+        Assert.Equal([MapBus.Modbus, MapBus.Can], Map.Buses);
+        Assert.Equal(new[] { 3, 0, 1, 2 }, Map.SlaveIds(MapBus.Can));
+        foreach (var (bus, first) in new[] { (MapBus.Modbus, "0x83"), (MapBus.Can, "0x03") })
+        {
+            var ru = Map.Addresses("ru", bus).ToList();
+            Assert.Equal((first, "без перемычек, заводской"), (ru[0].Address, ru[0].Hint));
+            Assert.All(ru, a => Assert.DoesNotContain("shorted", a.Hint, StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
     public async Task Connect_without_an_address_finds_the_device_and_an_explicit_one_is_used_as_given()
     {
         await using var found = await Connect("DRS-240-24", slaveId: null);
@@ -337,6 +353,25 @@ public class DriverTests
     {
         await using var line = Modbus(ModbusLine.OpenSimulated(_ => null));
         Assert.Empty(await MapConnector.FindOnLineAsync(line, Map, Map.SlaveIds(), Ct));
+    }
+
+    // Swapped wires are an RS485 matter; on CAN it is the adapter's cable and the mains
+    [Fact]
+    public async Task A_silent_bus_says_what_to_check_on_that_bus()
+    {
+        await using var modbus = Modbus(ModbusLine.OpenSimulated(_ => null));
+        var rs485 = await Assert.ThrowsAsync<DeviceException>(() =>
+            MapConnector.ConnectOnLineAsync(modbus, Map, null, "en", null, NullLogger.Instance, Ct)
+        );
+        Assert.Contains("swap D+ and D−", rs485.Message, StringComparison.Ordinal);
+
+        var npb = DeviceMap.Load("npb");
+        await using var sbp = new CanRegisterLine(CanLine.OpenSimulated(_ => null), npb.Data.Transport.Can!, "CAN");
+        var can = await Assert.ThrowsAsync<DeviceException>(() =>
+            MapConnector.ConnectOnLineAsync(sbp, npb, null, "en", null, NullLogger.Instance, Ct)
+        );
+        Assert.Contains("the adapter's cable", can.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("D+", can.Message, StringComparison.Ordinal);
     }
 
     [Fact]

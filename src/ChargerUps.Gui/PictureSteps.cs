@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using ChargerUps.Battery.Library;
@@ -30,6 +31,7 @@ internal sealed class PictureSteps
     private readonly MainViewModel _vm;
     private readonly string _shots;
     private readonly string _trace;
+    private bool _barPassed;
 
     public PictureSteps(MainWindow window, MainViewModel vm, string shots)
     {
@@ -41,7 +43,7 @@ internal sealed class PictureSteps
         File.WriteAllText(_trace, "");
     }
 
-    /// <summary>True when connected, without an error in the log, every sample kept, and the saved pick was written.</summary>
+    /// <summary>True when connected, the bar followed the map and the ports, without an error in the log, every sample kept, and the saved pick was written.</summary>
     public async Task<bool> RunAsync()
     {
         Trace($"connected: {_vm.IsConnected}");
@@ -70,6 +72,7 @@ internal sealed class PictureSteps
         Trace("done");
         return _vm.Errors == 0
             && _vm.IsConnected
+            && _barPassed
             && kept
             && hid
             && _vm.Monitor.Chart.Outages is [{ End: not null }]
@@ -86,6 +89,55 @@ internal sealed class PictureSteps
     {
         Trace($"connection bar: {_vm.Connection.SelectedKind}, idle {await WindowShot.SettleAsync(_window)}");
         WindowShot.Save(_window, Shot("0-connection.png"));
+        var followed = await FollowMapsAsync();
+        _barPassed = await OpenPortsAsync() && followed;
+    }
+
+    // The list as a user opens it: the ports with their devices, then none at all, then an adapter plugged in
+    private async Task<bool> OpenPortsAsync()
+    {
+        var all = PictureRun.Ports;
+        var listed = await OpenPortListAsync("0-ports") == all.Count;
+        PictureRun.Ports = [];
+        var told = await OpenPortListAsync("0-ports-none") == 1 && _vm.Connection.SelectedPort is null;
+        WindowShot.Save(_window, Shot("0-connection-no-ports.png"));
+        PictureRun.Ports = [all[^1]];
+        var found = await OpenPortListAsync("0-ports-one") == 1 && _vm.Connection.SelectedPort == all[^1].Name;
+        PictureRun.Ports = all;
+        await OpenPortListAsync("0-ports");
+        Trace($"ports: all listed {listed}, none told {told}, one plugged in is taken {found}");
+        return listed && told && found;
+    }
+
+    private async Task<int> OpenPortListAsync(string shot)
+    {
+        _window.PortBox.IsDropDownOpen = true;
+        await WindowShot.SettleAsync(_window);
+        if (_window.PortBox.Template.FindName("PART_Popup", _window.PortBox) is Popup { Child: FrameworkElement list })
+        {
+            WindowShot.Save(list, Shot($"{shot}.png"));
+        }
+        var shown = _window.PortBox.Items.Count;
+        _window.PortBox.IsDropDownOpen = false;
+        await WindowShot.SettleAsync(_window);
+        return shown;
+    }
+
+    // Another map brings another list of ways to connect; the box must not be left empty by it
+    private async Task<bool> FollowMapsAsync()
+    {
+        var (first, kind) = (_vm.Connection.SelectedMap, _vm.Connection.SelectedKind);
+        var shown = true;
+        foreach (var map in _vm.Connection.Maps.Where(m => m != first).Append(first))
+        {
+            _window.MapBox.SelectedItem = map;
+            await WindowShot.SettleAsync(_window);
+            shown &= _window.KindBox.SelectedItem is ConnectionKind now && now == _vm.Connection.SelectedKind;
+            Trace($"map {map?.Name}: connects by {_window.KindBox.SelectedItem ?? "nothing"}");
+            WindowShot.Save(_window, Shot($"0-connection-{map?.Name}.png"));
+        }
+        _vm.Connection.SelectedKind = kind;
+        return shown;
     }
 
     public void Trace(string step) =>

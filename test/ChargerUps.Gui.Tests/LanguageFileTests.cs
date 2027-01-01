@@ -91,7 +91,9 @@ public sealed partial class LanguageFileTests
         used.Add($"settings.option.{SettingRowViewModel.NotInProfile}");
         used.AddRange(SettingRowViewModel.Statuses.Select(s => $"settings.status.{s}"));
         used.Add($"address.{Lang.Auto}");
-        used.AddRange(MapDevice.LineKinds.Select(k => $"conn.kind.{k}"));
+        used.AddRange(Enum.GetValues<ConnectionKind>().Select(k => $"conn.kind.{k}"));
+        used.Add($"conn.port.{PortItem.None.Device}");
+        used.AddRange(MapDevice.CanAdapters.Select(a => $"conn.adapter.{a}"));
         used.AddRange(Files().Keys.Append(Lang.Auto).Select(l => $"language.{l}"));
 
         Assert.NotEmpty(used);

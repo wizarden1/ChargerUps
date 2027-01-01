@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the module's objects look at the prompt. Column headers are property names in every language: a script reads
+     the same words it sees. Samples and the passport have no fixed set of properties, so pwsh lays them out itself -->
+<Configuration>
+  <ViewDefinitions>
+    <View>
+      <Name>Map</Name>
+      <ViewSelectedBy>
+        <TypeName>ChargerUps.ModbusMap.Map.MapInfo</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Name</Label><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Family</Label><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Buses</Label><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Models</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <Wrap />
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Family</PropertyName></TableColumnItem>
+              <TableColumnItem><ScriptBlock>$_.Buses -join ', '</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>$_.Models -join ', '</ScriptBlock></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>Device</Name>
+      <ViewSelectedBy>
+        <TypeName>ChargerUps.PowerShell.Devices.CucDevice</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <AutoSize />
+        <TableHeaders>
+          <TableColumnHeader><Label>Model</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Map</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Connection</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Address</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Line</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Connected</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Model</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Map</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Connection</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Address</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Line</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Connected</PropertyName></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>Value</Name>
+      <ViewSelectedBy>
+        <TypeName>ChargerUps.PowerShell.Values.CucValue</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <AutoSize />
+        <TableHeaders>
+          <TableColumnHeader><Label>Name</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Value</Label><Alignment>Left</Alignment></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>Write</Name>
+      <ViewSelectedBy>
+        <TypeName>ChargerUps.PowerShell.Values.CucWrite</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <AutoSize />
+        <TableHeaders>
+          <TableColumnHeader><Label>Name</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Before</Label><Alignment>Left</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>After</Label><Alignment>Left</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>Status</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Message</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <Wrap />
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Before</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>After</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Status</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Message</PropertyName></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>

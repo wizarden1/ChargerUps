@@ -1,5 +1,6 @@
 using System.Management.Automation;
 using ChargerUps.ModbusMap.Map;
+using ChargerUps.PowerShell.Completion;
 using ChargerUps.Shared.Errors;
 using ChargerUps.Shared.Text;
 
@@ -15,6 +16,7 @@ public sealed class GetCucMapCommand : CucCmdlet
     /// <summary>Map names, wildcards allowed; every map without it.</summary>
     [Parameter(Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
     [SupportsWildcards]
+    [ArgumentCompleter(typeof(MapCompleter))]
     public string[]? Name { get; set; }
 
     protected override void Process()

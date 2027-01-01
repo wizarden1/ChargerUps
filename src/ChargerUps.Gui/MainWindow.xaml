@@ -11,26 +11,62 @@
         <WrapPanel DockPanel.Dock="Top" Style="{StaticResource Bar}">
             <StackPanel IsEnabled="{Binding CanEditConnection}">
                 <TextBlock Text="{l:T conn.map}" Margin="4,0,4,0" />
-                <ComboBox ItemsSource="{Binding Connection.Maps}" DisplayMemberPath="Name" SelectedItem="{Binding Connection.SelectedMap}" Width="90" />
+                <ComboBox x:Name="MapBox" ItemsSource="{Binding Connection.Maps}" DisplayMemberPath="Name" SelectedItem="{Binding Connection.SelectedMap}" Width="75" />
                 <TextBlock Text="{l:T conn.connection}" />
-                <ComboBox ItemsSource="{Binding Connection.Kinds}" SelectedItem="{Binding Connection.SelectedKind}" Width="100">
+                <ComboBox x:Name="KindBox" ItemsSource="{Binding Connection.Kinds}" SelectedItem="{Binding Connection.SelectedKind}" Width="100"
+                          ToolTip="{l:T conn.kind-tip}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{l:Word conn.kind}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
+                <!-- What is on the port matters on CAN only: an RS485 adapter is just a port -->
+                <ComboBox ItemsSource="{Binding Connection.Adapters}" SelectedItem="{Binding Connection.SelectedAdapter}" Width="85"
+                          ToolTip="{l:T conn.adapter-tip}" Visibility="{Binding Connection.IsCan, Converter={StaticResource VisibleWhen}}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{l:Word conn.adapter}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
                 <!-- The address in the chosen kind's terms: a port to pick, or the model the simulator plays -->
                 <StackPanel Visibility="{Binding Connection.IsSerial, Converter={StaticResource VisibleWhen}}">
-                    <ComboBox ItemsSource="{Binding Connection.Ports}" SelectedItem="{Binding Connection.SelectedPort}" Width="80" />
-                    <Button Content="{l:T conn.refresh}" Command="{Binding Connection.RefreshPortsCommand}" />
+                    <ComboBox x:Name="PortBox" ItemsSource="{Binding Connection.Ports}" SelectedItem="{Binding Connection.SelectedPortItem}" Width="95"
+                              IsDropDownOpen="{Binding Connection.PortListOpen, Mode=OneWayToSource}" TextSearch.TextPath="Name" ToolTip="{l:T conn.port-tip}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="Port" Text="{Binding Name}" MinWidth="50" />
+                                    <TextBlock x:Name="Device" Text="{l:Word conn.port, Path=Device}" Opacity="0.65" />
+                                    <TextBlock x:Name="Nothing" Text="{l:T conn.no-ports}" Opacity="0.65" Visibility="Collapsed" />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Name}" Value="{x:Null}">
+                                        <Setter TargetName="Port" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <!-- Outside a list item it is the closed box: the port alone, a device's name is for choosing -->
+                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}">
+                                        <Setter TargetName="Device" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Name}" Value="{x:Null}" />
+                                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter TargetName="Nothing" Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
                 <ComboBox ItemsSource="{Binding Connection.Models}" SelectedItem="{Binding Connection.SelectedModel}" Width="110"
                           Visibility="{Binding Connection.IsSimulated, Converter={StaticResource VisibleWhen}}" />
             </StackPanel>
             <StackPanel IsEnabled="{Binding CanEditConnection}" ToolTip="{Binding Connection.AddressTip}">
                 <TextBlock Text="{l:T conn.address}" />
-                <ComboBox ItemsSource="{Binding Connection.AddressItems}" SelectedItem="{Binding Connection.SelectedAddress}" Width="230"
+                <ComboBox ItemsSource="{Binding Connection.AddressItems}" SelectedItem="{Binding Connection.SelectedAddress}" Width="205"
                           Visibility="{Binding Connection.ManualAddress, Converter={StaticResource CollapsedWhen}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
@@ -38,7 +74,7 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBox Text="{Binding Connection.ManualAddressText, UpdateSourceTrigger=PropertyChanged}" Width="230"
+                <TextBox Text="{Binding Connection.ManualAddressText, UpdateSourceTrigger=PropertyChanged}" Width="205"
                          Visibility="{Binding Connection.ManualAddress, Converter={StaticResource VisibleWhen}}" />
                 <CheckBox Content="{l:T conn.manual}" IsChecked="{Binding Connection.ManualAddress}" />
                 <Button Content="{l:T conn.find}" Command="{Binding Connection.FindCommand}" />
@@ -166,6 +202,8 @@
             <Separator />
             <StatusBarItem Width="120" Content="{Binding StatusModel}" />
             <Separator />
+            <StatusBarItem DockPanel.Dock="Right" Content="{Binding StatusVersion}" ToolTip="{Binding VersionTip}" Foreground="DimGray" />
+            <Separator DockPanel.Dock="Right" />
             <StatusBarItem Content="{Binding Operation}" />
         </StatusBar>
 

@@ -13,6 +13,15 @@ internal static class PictureRun
 {
     private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(3);
 
+    /// <summary>What the window of a picture run finds for COM ports: the steps take them away and bring them back.</summary>
+    public static IReadOnlyList<ComPort> Ports { get; set; } =
+    [
+        new("COM1", "Communications Port"),
+        new("COM3", "USB-SERIAL CH340"),
+        new("COM5", "Prolific USB-to-Serial Comm Port"),
+        new("COM10", "Standard Serial over Bluetooth link"),
+    ];
+
     /// <summary>A picture run is going; the app's exit code then says whether it passed.</summary>
     public static bool Active { get; private set; }
 
@@ -25,7 +34,7 @@ internal static class PictureRun
         {
             await steps.ShootConnectionAsync();
         }
-        vm.Connection.SelectedKind = LineKind.Simulated;
+        vm.Connection.SelectedKind = ConnectionKind.Simulated;
         vm.Connection.SelectedModel = model;
         await vm.Connection.ToggleConnectionCommand.ExecuteAsync(null);
         if (steps is null)

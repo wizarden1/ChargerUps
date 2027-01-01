@@ -9,9 +9,9 @@ namespace ChargerUps.Can.Sbp;
 /// a frame goes out as length, identifier, DLC, data and CRC-8, and comes back as identifier, DLC and data.
 /// </summary>
 /// <param name="settle">How long a command it does not answer is given before the next one; none on a simulated port.</param>
-internal sealed class SbpBridge(IBytePort port, TimeSpan settle)
+internal sealed class SbpBridge(IBytePort port, TimeSpan settle) : ICanBridge
 {
-    public const int BaudRate = 9600;
+    private const int BaudRate = 9600;
 
     private const byte Mode = 0xF0;
     private const byte Hello = 0xF1;
@@ -31,8 +31,17 @@ internal sealed class SbpBridge(IBytePort port, TimeSpan settle)
     private const byte UartHigh = 0x01;
     private const byte UartLow = 0x00;
 
+    // Its own program gives each command it does not answer 250 ms
+    private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(250);
+
     /// <summary>Its firmware as its own program shows it, "REV 01.3"; empty until started.</summary>
     public string Firmware { get; private set; } = "";
+
+    public string Name => $"SBP-001 {Firmware}";
+
+    /// <summary>On a COM port; what the port throws when it is busy or missing comes through as it is.</summary>
+    public static SbpBridge Open(string portName, TimeSpan timeout) =>
+        new(new SerialBytePort(portName, BaudRate, timeout), Settle);
 
     /// <summary>Config mode, a check that an SBP-001 answers, the CAN bus, and back to passing frames on.</summary>
     public void Start()
@@ -92,6 +101,8 @@ internal sealed class SbpBridge(IBytePort port, TimeSpan settle)
     }
 
     public void Discard() => port.Discard();
+
+    public void Dispose() => port.Dispose();
 
     // A command it takes without a word: it gets time to act before the next one
     private void Command(params byte[] bytes)

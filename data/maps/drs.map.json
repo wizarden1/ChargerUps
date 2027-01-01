@@ -1,5 +1,5 @@
 {
-  "mapVersion": "1.16.0",
+  "mapVersion": "1.17.0",
   "family": "DRS",
   "source": "MEAN WELL DRS-240,480 manual (DRS-240,480-20240403EN) + DRS-480-SPEC 2022-03-14",
   "transport": {
@@ -39,8 +39,8 @@
         "minPacketMarginMs": 12.5
       },
       "rj45": {
-        "6": "D+",
-        "7": "D-",
+        "6": "D-",
+        "7": "D+",
         "8": "GND_AUX"
       },
       "rj45Note": "Verified on DRS-480-48: pin 7 D+ (A), pin 6 D- (B), pin 8 GND_AUX. The manual's wiring text (5.4.3) and the 2022 spec say pin 6 D+; the pin table is right.",
@@ -76,12 +76,32 @@
         "fromMaster": "0x000C01XX",
         "broadcast": "0x000C01FF"
       },
+      "address": {
+        "range": [
+          "0x00",
+          "0x03"
+        ],
+        "default": "0x03",
+        "set": "Set by jumpers A0/A1 to GND on connector CN12:",
+        "hints": {
+          "0x00": "A0 and A1 shorted to GND",
+          "0x01": "A1 shorted to GND",
+          "0x02": "A0 shorted to GND",
+          "0x03": "no jumpers, factory default"
+        }
+      },
       "byteOrder": "little-endian",
       "timing": {
         "minRequestPeriodMs": 20,
         "maxResponseMs": 5,
         "minPacketMarginMs": 5
-      }
+      },
+      "rj45": {
+        "6": "CANH",
+        "7": "CANL",
+        "8": "GND_AUX"
+      },
+      "note": "The CANBus models only (DRS-...CAN); by the manual (5.4.4), no such unit has been tried. Their name in MFR_MODEL is unknown: the manual's example has no CAN in it and the register holds 12 characters"
     }
   },
   "factorCodes": {

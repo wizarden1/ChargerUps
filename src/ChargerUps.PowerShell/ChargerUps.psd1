@@ -8,6 +8,7 @@
     Description          = 'Configure MEAN WELL DRS units over RS485 Modbus and NPB chargers over CAN through the SBP-001 programmer.'
     PowerShellVersion    = '7.6'
     CompatiblePSEditions = @('Core')
+    FormatsToProcess     = @('ChargerUps.format.ps1xml')
     # Each new cmdlet goes here too: the module tests compare this list with the cmdlets in the dll
     CmdletsToExport      = @(
         'Get-CucMap'
