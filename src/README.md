@@ -47,7 +47,7 @@ GitVersion counts the first two from the tags, by `.config\GitVersion.app.yml` a
 
 `tools\publish.cmd` and `tools\publish-module.cmd` write the version into what they build: `1.1.0` on a tag, `1.1.1-2` two commits later, `-dirty` at the end when shipped files are not committed. Any other build is `0.0.0-local`.
 
-`.github\workflows\ci.yml` builds, tests and packs every push to `main` and every pull request. On a tag it then publishes the zip as a GitHub release: the program for `v*`, the module for `module-v*`.
+`.github\workflows\build.yml` builds, tests and packs every push to `main` and every pull request. On a tag it then publishes the zip as a GitHub release: the program for `v*`, the module for `module-v*`.
 
 A release: push the commit, then ask for the command, run it and push the tag it makes.
 
